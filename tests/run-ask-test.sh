@@ -1,15 +1,15 @@
 #!/bin/bash
-# `oculus-agent --ask` against fake agents: the sandbox, the trimmed sign-in, renewal and the exit statuses.
-# usage: run-ask-test.sh OCULUS_AGENT_BINARY
+# `orbylis-agent --ask` against fake agents: the sandbox, the trimmed sign-in, renewal and the exit statuses.
+# usage: run-ask-test.sh ORBYLIS_AGENT_BINARY
 bin=$1
 for tool in bwrap dbus-daemon gdbus bash; do command -v $tool >/dev/null || { echo "$tool not installed"; exit 77; }; done
 bwrap --unshare-all --ro-bind / / --proc /proc --dev /dev --tmpfs /tmp true 2>/dev/null || { echo "user namespaces not available"; exit 77; }
 work=$(mktemp -d); trap 'rm -rf $work' EXIT
-export HOME=$work/home XDG_RUNTIME_DIR=$work/run GSETTINGS_BACKEND=memory OCULUS_AI_POLICY_DIR=$work/policy
-mkdir -p $HOME/.claude $XDG_RUNTIME_DIR $OCULUS_AI_POLICY_DIR; chmod 700 $XDG_RUNTIME_DIR
+export HOME=$work/home XDG_RUNTIME_DIR=$work/run GSETTINGS_BACKEND=memory ORBYLIS_AI_POLICY_DIR=$work/policy
+mkdir -p $HOME/.claude $XDG_RUNTIME_DIR $ORBYLIS_AI_POLICY_DIR; chmod 700 $XDG_RUNTIME_DIR
 echo private > $HOME/notes.txt
 fail() { echo "FAIL: $1"; exit 1; }
-export OCULUS_AGENT_CATALOG=$(dirname "$(readlink -f "$0")")/../data/agents.json
+export ORBYLIS_AGENT_CATALOG=$(dirname "$(readlink -f "$0")")/../data/agents.json
 
 now=$(date +%s)
 claude_signin() {  # expiry in seconds from now, access token
@@ -33,7 +33,7 @@ echo "PROXY:\$HTTPS_PROXY"
 exit \${FAKE_EXIT:-0}
 AGENT
 chmod +x $work/claude
-export OCULUS_AGENT_CLAUDE_BINARY=$work/claude
+export ORBYLIS_AGENT_CLAUDE_BINARY=$work/claude
 
 ask() { printf '{"system":"SYS","prompt":"the question"}' | $bin --ask --agent ${1:-claude} 2>&1; }
 
@@ -54,18 +54,18 @@ rm $work/renews; claude_signin -10 STALE
 out=$(ask); [ $? = 3 ] || fail "ran with a sign-in that has run out: $out"
 
 claude_signin 3600 ACCESS
-touch $OCULUS_AI_POLICY_DIR/$(id -u)
+touch $ORBYLIS_AI_POLICY_DIR/$(id -u)
 out=$(ask); [ $? = 3 ] || fail "ran on a supervised account: $out"
-rm $OCULUS_AI_POLICY_DIR/$(id -u)
+rm $ORBYLIS_AI_POLICY_DIR/$(id -u)
 out=$(ask opencode); [ $? = 3 ] || fail "an agent with no way to ask it was run: $out"
-out=$(OCULUS_AGENT_AI_ENABLED=0 ask); [ $? = 1 ] || fail "ran with AI off: $out"
+out=$(ORBYLIS_AGENT_AI_ENABLED=0 ask); [ $? = 1 ] || fail "ran with AI off: $out"
 $bin --ask-info --agent claude | grep -q '"available":true' || fail "ask-info"
 
 sed -i 's/^exit .*/exit 1/' $work/claude
 out=$(ask); [ $? = 4 ] || fail "a failing agent: $out"
 
 # Antigravity: its sign-in comes from a stand-in keyring that holds nothing else
-export OCULUS_AGENT_KEYRING_FILE=$work/keyring
+export ORBYLIS_AGENT_KEYRING_FILE=$work/keyring
 echo '{"token":{"access_token":"ACCESS","refresh_token":"REFRESH-SECRET","expiry":"2999-01-01T00:00:00Z"}}' > $work/keyring
 cat > $work/agy <<'AGENT'
 #!/bin/bash
@@ -80,7 +80,7 @@ report=$(printf 'found=%s other=%s secret=%s input=%s' "$found" "$other" "$secre
 echo "{\"event\":\"result\",\"result\":{\"status\":\"SUCCESS\",\"response\":\"$report\"}}"
 AGENT
 chmod +x $work/agy
-export OCULUS_AGENT_AGY_BINARY=$work/agy
+export ORBYLIS_AGENT_AGY_BINARY=$work/agy
 out=$(ask agy) || fail "agy: $out"
 grep -q "collection/login/1" <<<"$out" || fail "stand-in entry not found: $out"
 grep -q "other=(@ao \[\], @ao \[\])" <<<"$out" || fail "another entry was offered: $out"

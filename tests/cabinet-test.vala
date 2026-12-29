@@ -1,4 +1,4 @@
-using OculusAgent;
+using OrbylisAgent;
 
 // The case's home, and the Cabinet in it
 string home;
@@ -26,7 +26,7 @@ string make_folder (string parent, string name) {
 }
 
 string link_to (string folder) {
-    return "oculus-agent://cabinet?dir=%s".printf (Uri.escape_string (folder, null, false));
+    return "orbylis-agent://cabinet?dir=%s".printf (Uri.escape_string (folder, null, false));
 }
 
 // What Terminal is given: -e and the whole command as one string
@@ -49,7 +49,7 @@ void assert_inert (string folder, string url) {
         error (e.message);
     }
     assert_cmpint (words.length, CompareOperator.EQ, 3);
-    assert_cmpstr (words[0], CompareOperator.EQ, "oculus-agent");
+    assert_cmpstr (words[0], CompareOperator.EQ, "orbylis-agent");
     assert_cmpstr (words[1], CompareOperator.EQ, "--url");
     assert_cmpstr (Cabinet.folder_from_url (words[2]), CompareOperator.EQ, folder);
     // Nothing of the folder's name reaches the shell unescaped, nor anything that would act as a key press
@@ -62,7 +62,7 @@ void assert_inert (string folder, string url) {
 void test_argv () {
     var folder = make_folder (cabinet, "snake");
     assert_cmpstr (command_for (link_to (folder)), CompareOperator.EQ,
-        "oculus-agent --url %s".printf (Shell.quote (link_to (folder))));
+        "orbylis-agent --url %s".printf (Shell.quote (link_to (folder))));
 }
 
 void test_quoting () {
@@ -85,8 +85,8 @@ void test_outside () {
         link_to (folder + "/../.."),
         link_to (Path.build_filename (cabinet, "missing")),
         "https://cabinet?dir=%s".printf (folder),
-        "oculus-agent://cabinet",
-        "oculus-agent://cabinet?other=1",
+        "orbylis-agent://cabinet",
+        "orbylis-agent://cabinet?other=1",
         "nonsense"
     }) {
         assert_null (Cabinet.terminal_argv ("term", url));
@@ -102,11 +102,11 @@ void set_up (void* fixture) {
     } catch (FileError e) {
         error (e.message);
     }
-    Environment.set_variable ("OCULUS_AGENT_CABINET_DIR", cabinet, true);
+    Environment.set_variable ("ORBYLIS_AGENT_CABINET_DIR", cabinet, true);
 }
 
 void tear_down (void* fixture) {
-    Environment.unset_variable ("OCULUS_AGENT_CABINET_DIR");
+    Environment.unset_variable ("ORBYLIS_AGENT_CABINET_DIR");
     remove_tree (home);
 }
 

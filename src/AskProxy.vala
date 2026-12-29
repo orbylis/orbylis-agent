@@ -1,4 +1,4 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 // The sandbox's only way out: CONNECT, to the named hosts on port 443, over a socket in a folder bound into it.
 public class AskProxy : Object {

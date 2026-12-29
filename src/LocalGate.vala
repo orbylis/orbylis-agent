@@ -1,4 +1,4 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 // A task's only way to the models on this computer, over a socket in a folder bound into its sandbox. The model
 // service's own socket is never bound in: it also reaches the person's cloud providers, with their keys. So only the
@@ -106,7 +106,7 @@ public class LocalGate : Object {
         var o = new Json.Object ();
         o.set_string_member ("id", model);
         o.set_string_member ("object", "model");
-        o.set_string_member ("owned_by", "oculus");
+        o.set_string_member ("owned_by", "orbylis");
         var node = new Json.Node (Json.NodeType.OBJECT);
         node.set_object (o);
         return Json.to_string (node, false);

@@ -1,18 +1,18 @@
-// For look.sh: with OCULUS_LOOK set to a file name, the window draws itself into that PNG and the app quits.
+// For look.sh: with ORBYLIS_LOOK set to a file name, the window draws itself into that PNG and the app quits.
 namespace App.Look {
     public bool wanted () {
-        return Environment.get_variable ("OCULUS_LOOK") != null;
+        return Environment.get_variable ("ORBYLIS_LOOK") != null;
     }
 
     public void at (Gtk.Window window) {
-        var path = Environment.get_variable ("OCULUS_LOOK");
+        var path = Environment.get_variable ("ORBYLIS_LOOK");
         if (path == null) {
             return;
         }
 
         // The person's own light or dark preference must not mix into the one asked for
         var settings = Gtk.Settings.get_default ();
-        var dark = Environment.get_variable ("OCULUS_LOOK_SCHEME") == "dark";
+        var dark = Environment.get_variable ("ORBYLIS_LOOK_SCHEME") == "dark";
         settings.gtk_application_prefer_dark_theme = dark;
         var scheme = settings.get_class ().find_property ("gtk-interface-color-scheme");
         if (scheme != null) {

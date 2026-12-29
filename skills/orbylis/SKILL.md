@@ -1,11 +1,11 @@
 ---
-name: oculus
-description: How to change or look after this computer, which runs Oculus Desktop. Use before changing settings, appearance, wallpaper or keyboard shortcuts, installing or removing apps and command-line tools, updating, rolling back or troubleshooting the system, and before running dnf, rpm-ostree, bootc or sudo here.
+name: orbylis
+description: How to change or look after this computer, which runs Orbylis Desktop. Use before changing settings, appearance, wallpaper or keyboard shortcuts, installing or removing apps and command-line tools, updating, rolling back or troubleshooting the system, and before running dnf, rpm-ostree, bootc or sudo here.
 ---
 
-# Oculus Desktop
+# Orbylis Desktop
 
-This computer runs Oculus Desktop: a Fedora-based system shipped as one read-only image, with the Pantheon desktop
+This computer runs Orbylis Desktop: a Fedora-based system shipped as one read-only image, with the Pantheon desktop
 (panel, dock, System Settings). It is not an ordinary Fedora, and habits from one do not work here.
 
 ## Rules
@@ -23,10 +23,10 @@ This computer runs Oculus Desktop: a Fedora-based system shipped as one read-onl
 
 | Wanted | Use | Read |
 |---|---|---|
-| A desktop app | Flatpak, through Software or `flatpak install oculus <id>` | [apps.md](apps.md) |
+| A desktop app | Flatpak, through Software or `flatpak install orbylis <id>` | [apps.md](apps.md) |
 | A language or its package manager (node, python, go, rust) | mise | [dev-tools.md](dev-tools.md) |
 | A compiler, a `-devel` package, any other Fedora package | a toolbox | [dev-tools.md](dev-tools.md) |
-| A database or other service | `oculus-dev up`, or podman | [dev-tools.md](dev-tools.md) |
+| A database or other service | `orbylis-dev up`, or podman | [dev-tools.md](dev-tools.md) |
 
 ## Topics
 
@@ -37,5 +37,5 @@ This computer runs Oculus Desktop: a Fedora-based system shipped as one read-onl
 - [updates-recovery.md](updates-recovery.md): system updates, rollback, snapshots, troubleshooting
 - [family.md](family.md): supervised accounts
 
-For a crash use the `oculus-diagnose-crash` skill; to report a fault, `oculus-report`; to write an app,
-`oculus-make-app`; to make a game, `oculus-make-game`.
+For a crash use the `orbylis-diagnose-crash` skill; to report a fault, `orbylis-report`; to write an app,
+`orbylis-make-app`; to make a game, `orbylis-make-game`.

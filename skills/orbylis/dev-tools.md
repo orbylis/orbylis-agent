@@ -1,6 +1,6 @@
 # Developer tools
 
-`oculus-dev doctor` says what is wrong with the developer setup and how to fix it. `oculus-dev setup` sets up git.
+`orbylis-dev doctor` says what is wrong with the developer setup and how to fix it. `orbylis-dev setup` sets up git.
 
 ## Already part of the system
 
@@ -19,7 +19,7 @@ mise use python@3.13            # in a project folder: writes mise.toml there
 mise upgrade
 ```
 
-`OCULUS_NO_MISE_FALLBACK=1` turns the automatic fetching off.
+`ORBYLIS_NO_MISE_FALLBACK=1` turns the automatic fetching off.
 
 ## Anything else from Fedora: a toolbox
 
@@ -27,7 +27,7 @@ A toolbox is an ordinary Fedora container that shares the home folder. Packages 
 
 ```sh
 toolbox list --containers
-oculus-toolbox-enter             # enters the default toolbox, creating it (with build tools) the first time
+orbylis-toolbox-enter             # enters the default toolbox, creating it (with build tools) the first time
 toolbox run -c <name> sudo dnf install -y <package>
 toolbox run -c <name> <command>
 ```
@@ -40,13 +40,13 @@ container that does not exist here.
 ## Services
 
 ```sh
-oculus-dev up postgres redis mailpit minio
-oculus-dev list
-oculus-dev down <name>
+orbylis-dev up postgres redis mailpit minio
+orbylis-dev list
+orbylis-dev down <name>
 ```
 
 `podman` runs rootless, and the `docker` and compose commands work against it.
 
 ## Local HTTPS
 
-`oculus-dev proxy`, then `oculus-dev route myapp 3000`, serves it at `https://myapp.localhost`.
+`orbylis-dev proxy`, then `orbylis-dev route myapp 3000`, serves it at `https://myapp.localhost`.

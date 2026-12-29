@@ -1,6 +1,6 @@
 ---
-name: oculus-make-app
-description: Write a desktop app for Oculus Desktop (GTK 4, Granite, Vala, packaged as a Flatpak). Use when the person wants an app, a tool, a utility or a small GUI made for this computer. For a game, use oculus-make-game.
+name: orbylis-make-app
+description: Write a desktop app for Orbylis Desktop (GTK 4, Granite, Vala, packaged as a Flatpak). Use when the person wants an app, a tool, a utility or a small GUI made for this computer. For a game, use orbylis-make-game.
 ---
 
 # Making an app
@@ -12,7 +12,7 @@ The scripts below are in this skill's folder.
 ## 1. Set up
 
 ```sh
-oculus-dev sdk -y                   # the SDK, the runtime and Flatpak Builder, once
+orbylis-dev sdk -y                   # the SDK, the runtime and Flatpak Builder, once
 ./scaffold io.github.<user>.<name> "Name"
 ```
 
@@ -33,7 +33,7 @@ Do not run the app yourself while working: it would open on the person's screen.
 ## 3. Write it
 
 - **Style:** Granite widgets and style classes (`Granite.CssClass`), a `Gtk.HeaderBar`, no custom colours or CSS that
-  fights the light and dark styles. The interface guidelines: <https://oculusdesktop.com/developers/hig.md>
+  fights the light and dark styles. The interface guidelines: <https://orbylis.org/developers/hig.md>
 - **Flat windows:** for a window with no bar of its own (a page and its header as one surface, or a sidebar beside one),
   use `Marble.FlatPage`, `Marble.FlatSidebar` or `Marble.FlatLayout`, so that themes can make it glass. Put the
   `Gtk.HeaderBar` inside the page and set the window's `titlebar` to `new Gtk.Grid () { visible = false }`. In
@@ -50,7 +50,7 @@ Do not run the app yourself while working: it would open on the person's screen.
   `--share=network` only if it uses the network. Never `--filesystem=host`.
 - Add new source files to `meson.build`. Keep the `Look.at` call after presenting the main window.
 
-API reference and guides: <https://oculusdesktop.com/developers/apps/>.
+API reference and guides: <https://orbylis.org/developers/apps/>.
 
 ## 4. Look at it
 
@@ -63,7 +63,7 @@ After building:
 
 Open both pictures. Check that nothing is clipped, cramped or unreadable in either. To see another state (with data, an
 error, a second view), have the app start in it when an environment variable of your own is set, only while
-`OCULUS_LOOK` is set, pass it with `flatpak run --env=`, and take the picture the same way.
+`ORBYLIS_LOOK` is set, pass it with `flatpak run --env=`, and take the picture the same way.
 
 ## 5. Finish
 

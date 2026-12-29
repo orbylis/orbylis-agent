@@ -194,14 +194,14 @@
         "verified": true,
         "args": [
           "-c",
-          "model_providers.oculus={name=\"Oculus\",base_url=\"{url}\",wire_api=\"responses\",env_key=\"OCULUS_LOCAL_KEY\"}",
+          "model_providers.orbylis={name=\"Orbylis\",base_url=\"{url}\",wire_api=\"responses\",env_key=\"ORBYLIS_LOCAL_KEY\"}",
           "-c",
-          "model_provider=\"oculus\"",
+          "model_provider=\"orbylis\"",
           "-c",
           "model=\"{model}\""
         ],
         "env": {
-          "OCULUS_LOCAL_KEY": "{key}"
+          "ORBYLIS_LOCAL_KEY": "{key}"
         }
       }
     },
@@ -361,7 +361,7 @@
         "verified": true,
         "args": ["--standalone"],
         "config_env": "OPENCODE_CONFIG",
-        "config": "{\"$schema\":\"https://opencode.ai/config.json\",\"provider\":{\"oculus\":{\"npm\":\"@ai-sdk/openai-compatible\",\"name\":\"Oculus\",\"options\":{\"baseURL\":\"{url}\"},\"models\":{\"{model}\":{\"name\":\"{model}\"}}}},\"model\":\"oculus/{model}\"}"
+        "config": "{\"$schema\":\"https://opencode.ai/config.json\",\"provider\":{\"orbylis\":{\"npm\":\"@ai-sdk/openai-compatible\",\"name\":\"Orbylis\",\"options\":{\"baseURL\":\"{url}\"},\"models\":{\"{model}\":{\"name\":\"{model}\"}}}},\"model\":\"orbylis/{model}\"}"
       },
       "auto": {
         "args": [

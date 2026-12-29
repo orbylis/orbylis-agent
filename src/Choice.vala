@@ -1,4 +1,4 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 // Which model an agent runs with: its own choice, one of its vendor's, or one on this computer. Written as "",
 // "cloud:<id>", "local:<id>", or "local:" for whichever model on this computer suits agents best.

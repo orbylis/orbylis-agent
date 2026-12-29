@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs the launcher against a fake Strata, a fake model socket and a fake agent. usage: run-test.sh OCULUS_AGENT_BINARY
+# Runs the launcher against a fake Strata, a fake model socket and a fake agent. usage: run-test.sh ORBYLIS_AGENT_BINARY
 bin=$1
 for tool in python3 curl gdbus; do command -v $tool >/dev/null || { echo "$tool not installed"; exit 77; }; done
 python3 -c 'import gi; gi.require_version("Gio","2.0")' 2>/dev/null || { echo "python gi missing"; exit 77; }
@@ -8,7 +8,7 @@ if [ -z "$AGENT_TEST_INSIDE" ]; then
     exec dbus-run-session -- "$0" "$@"
 fi
 work=$(mktemp -d); trap 'kill $(jobs -p) 2>/dev/null; rm -rf $work' EXIT
-export XDG_RUNTIME_DIR=$work/run; mkdir -p $XDG_RUNTIME_DIR/oculus-models; chmod 700 $XDG_RUNTIME_DIR
+export XDG_RUNTIME_DIR=$work/run; mkdir -p $XDG_RUNTIME_DIR/orbylis-models; chmod 700 $XDG_RUNTIME_DIR
 export GSETTINGS_BACKEND=memory
 export XDG_CACHE_HOME=$work/cache
 fail() { echo "FAIL: $1"; exit 1; }
@@ -17,7 +17,7 @@ fail() { echo "FAIL: $1"; exit 1; }
 cat > $work/strata.py <<PY
 import sys
 from gi.repository import Gio, GLib
-XML = '<node><interface name="com.oculusdesktop.strata.Snapshots"><method name="CreateSnapshot"><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="ListDirectory"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="Restore"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method></interface></node>'
+XML = '<node><interface name="org.orbylis.strata.Snapshots"><method name="CreateSnapshot"><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="ListDirectory"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="Restore"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method></interface></node>'
 def call(conn, sender, path, iface, method, params, inv):
     if "$work/strata-fails":
         pass
@@ -32,12 +32,12 @@ def call(conn, sender, path, iface, method, params, inv):
     open("$work/strata.log", "a").write(params.unpack()[0] + "\n")
     inv.return_value(GLib.Variant("(s)", ("snap-1",)))
 def acquired(conn, name):
-    conn.register_object("/com/oculusdesktop/strata/Snapshots", Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0], call, None, None)
+    conn.register_object("/org/orbylis/strata/Snapshots", Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0], call, None, None)
 Gio.bus_own_name(Gio.BusType.SESSION, "test.Strata", Gio.BusNameOwnerFlags.NONE, acquired, None, None)
 GLib.MainLoop().run()
 PY
 python3 $work/strata.py & sleep 0.5
-export OCULUS_AGENT_STRATA_NAME=test.Strata
+export ORBYLIS_AGENT_STRATA_NAME=test.Strata
 
 # Fake model service socket: answers any request with a fixed body
 cat > $work/models.py <<PY
@@ -47,9 +47,9 @@ class H(socketserver.StreamRequestHandler):
         path = self.rfile.readline().split()[1]
         while self.rfile.readline().strip(): pass
         body = b'{"data":[{"id":"fake"}]}'
-        if path == b"/oculus/v1/catalog": body = b'{"models":[{"id":"other","kind":"image","tools":false},{"id":"fake","kind":"coding","tools":true}]}'
+        if path == b"/orbylis/v1/catalog": body = b'{"models":[{"id":"other","kind":"image","tools":false},{"id":"fake","kind":"coding","tools":true}]}'
         self.wfile.write(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % len(body) + body)
-socketserver.UnixStreamServer("$XDG_RUNTIME_DIR/oculus-models/api.sock", H).serve_forever()
+socketserver.UnixStreamServer("$XDG_RUNTIME_DIR/orbylis-models/api.sock", H).serve_forever()
 PY
 python3 $work/models.py & sleep 0.5
 
@@ -63,24 +63,24 @@ case "$*" in
 esac
 echo "ARGS:$*"
 echo "BASE:$OPENAI_BASE_URL"
-env | grep -E '^(OPENAI_BASE_URL|CLAUDE_CONFIG_DIR|ANTHROPIC_|OCULUS_LOCAL_KEY|OPENAI_|GOOSE_|COPILOT_|OPENCODE_CONFIG)' | sed 's/^/ENV:/'
+env | grep -E '^(OPENAI_BASE_URL|CLAUDE_CONFIG_DIR|ANTHROPIC_|ORBYLIS_LOCAL_KEY|OPENAI_|GOOSE_|COPILOT_|OPENCODE_CONFIG)' | sed 's/^/ENV:/'
 [ -n "$OPENCODE_CONFIG" ] && echo "CONFIG:$(cat "$OPENCODE_CONFIG")"
 [ -n "$FAKE_KILL" ] && kill -9 $PPID
 # The launcher writes the record once it knows this process's id, which may be a moment after it starts
-for _ in $(seq 100); do ls "$XDG_RUNTIME_DIR/oculus-agent/$$.json" >/dev/null 2>&1 && break; sleep 0.05; done
-ls "$XDG_RUNTIME_DIR/oculus-agent" | sed 's/^/SESSION:/'
+for _ in $(seq 100); do ls "$XDG_RUNTIME_DIR/orbylis-agent/$$.json" >/dev/null 2>&1 && break; sleep 0.05; done
+ls "$XDG_RUNTIME_DIR/orbylis-agent" | sed 's/^/SESSION:/'
 LOCAL_URL=${OPENAI_BASE_URL:-${ANTHROPIC_BASE_URL:+$ANTHROPIC_BASE_URL/v1}}
 [ -n "$LOCAL_URL" ] && echo "MODELS:$(curl -s --max-time 5 $LOCAL_URL/models)"
 exit ${FAKE_EXIT:-0}
 AGENT
 chmod +x $work/fakeagent
-export OCULUS_AGENT_CODEX_BINARY=$work/fakeagent OCULUS_AGENT_CLAUDE_BINARY=$work/fakeagent OCULUS_AGENT_OPENCODE_BINARY=$work/fakeagent OCULUS_AGENT_AGY_BINARY=$work/fakeagent
-export OCULUS_AGENT_CATALOG=$(dirname "$(readlink -f "$0")")/../data/agents.json
+export ORBYLIS_AGENT_CODEX_BINARY=$work/fakeagent ORBYLIS_AGENT_CLAUDE_BINARY=$work/fakeagent ORBYLIS_AGENT_OPENCODE_BINARY=$work/fakeagent ORBYLIS_AGENT_AGY_BINARY=$work/fakeagent
+export ORBYLIS_AGENT_CATALOG=$(dirname "$(readlink -f "$0")")/../data/agents.json
 # Start in a home of the test's own: --auto wants a folder that snapshots cover, wherever the build folder is
 export HOME=$work/home; mkdir -p $HOME/start; cd $HOME/start
 
 # With AI turned off for the account nothing starts
-out=$(OCULUS_AGENT_AI_ENABLED=0 $bin -- hello 2>&1); [ $? = 1 ] || fail "ran with AI off: $out"
+out=$(ORBYLIS_AGENT_AI_ENABLED=0 $bin -- hello 2>&1); [ $? = 1 ] || fail "ran with AI off: $out"
 [ "$out" = "AI is turned off for this account." ] || fail "wrong message with AI off: $out"
 
 # Plain run: the default agent, no snapshot, no local endpoint, and the session record is gone afterwards
@@ -88,20 +88,20 @@ out=$($bin -- hello 2>&1) || fail "plain run failed: $out"
 echo "$out" | grep -q "ARGS:hello" || fail "arguments not passed: $out"
 echo "$out" | grep -q "BASE:$" || fail "endpoint set without --local: $out"
 echo "$out" | grep -q "SESSION:.*json" || fail "no session record while running: $out"
-[ -z "$(ls $XDG_RUNTIME_DIR/oculus-agent)" ] || fail "session record left behind"
+[ -z "$(ls $XDG_RUNTIME_DIR/orbylis-agent)" ] || fail "session record left behind"
 [ ! -f $work/strata.log ] || fail "snapshot taken without --auto"
 
 # --auto takes the snapshot first and adds the agent's flag
 out=$($bin --auto 2>&1) || fail "auto run failed: $out"
 echo "$out" | grep -q "ARGS:--dangerously-skip-permissions" || fail "auto flag missing: $out"
 grep -q "Before a Claude Code session" $work/strata.log || fail "no snapshot comment: $(cat $work/strata.log)"
-echo "$out" | grep -q "oculus-agent --undo" || fail "no undo hint: $out"
+echo "$out" | grep -q "orbylis-agent --undo" || fail "no undo hint: $out"
 
 # --undo puts back the folder the session ran in, from its snapshot; --undo-home the whole home folder
 # Strata takes paths inside the home, relative, and never the home itself
 export XDG_STATE_HOME=$work/state HOME=$work/home; mkdir -p $work/home/proj/deep $work/outside
 ( cd $work/home/proj && $bin --auto >/dev/null 2>&1 )
-[ "$(ls $XDG_STATE_HOME/oculus-agent/sessions | wc -l)" = 1 ] || fail "session not recorded"
+[ "$(ls $XDG_STATE_HOME/orbylis-agent/sessions | wc -l)" = 1 ] || fail "session not recorded"
 out=$($bin --undo 2>&1) || fail "undo failed: $out"
 grep -qx "snap-1 proj" $work/restore.log || fail "wrong restore: $(cat $work/restore.log)"
 echo "$out" | grep -q "$work/home/proj (before restore)\|$work/home/old.before-restore" || fail "kept name not reported: $out"
@@ -131,12 +131,12 @@ echo "$out" | grep -q "ARGS:" && fail "agent ran outside the home"
 rm -rf $work/state
 ( cd $work/home/proj && $bin --auto >/dev/null 2>&1 ); sleep 0.01
 ( cd $work/home/proj/deep && $bin --auto >/dev/null 2>&1 )
-[ "$(ls $XDG_STATE_HOME/oculus-agent/sessions | wc -l)" = 2 ] || fail "two sessions should have two records"
+[ "$(ls $XDG_STATE_HOME/orbylis-agent/sessions | wc -l)" = 2 ] || fail "two sessions should have two records"
 : > $work/restore.log
 out=$($bin --undo 2>&1) || fail "undo of the newer session failed: $out"
 grep -qx "snap-1 proj/deep" $work/restore.log || fail "undid the wrong session: $(cat $work/restore.log)"
 echo "$out" | grep -q "1 other session started from the same snapshot" || fail "shared snapshot not said: $out"
-[ "$(ls $XDG_STATE_HOME/oculus-agent/sessions | wc -l)" = 1 ] || fail "the other session's record was lost"
+[ "$(ls $XDG_STATE_HOME/orbylis-agent/sessions | wc -l)" = 1 ] || fail "the other session's record was lost"
 rm -rf $work/state; $bin --undo >/dev/null 2>&1 && fail "undo with nothing recorded succeeded"
 
 # If the snapshot fails, the agent is not started without asking
@@ -146,20 +146,20 @@ echo "$out" | grep -q "ARGS:" && fail "agent ran: $out"
 echo "$out" | grep -q "no-snapshot" || fail "no way forward offered: $out"
 # From a Cabinet link it starts all the same, asking before it acts
 mkdir -p $HOME/Cabinet/snake
-out=$(OCULUS_AGENT_CABINET_DIR=$HOME/Cabinet $bin --url "oculus-agent://cabinet?dir=$HOME/Cabinet/snake" 2>&1) || fail "cabinet run after a failed snapshot did not start: $out"
+out=$(ORBYLIS_AGENT_CABINET_DIR=$HOME/Cabinet $bin --url "orbylis-agent://cabinet?dir=$HOME/Cabinet/snake" 2>&1) || fail "cabinet run after a failed snapshot did not start: $out"
 echo "$out" | grep -q "ARGS:Read GAME.md" || fail "cabinet run without a snapshot was not asking: $out"
 out=$($bin --auto --no-snapshot 2>&1) || fail "--no-snapshot run failed: $out"
 echo "$out" | grep -q "ARGS:--dangerously-skip-permissions" || fail "no-snapshot auto run did not start: $out"
 rm $work/strata-fails
 
 # With no Strata to be found, the same: a link starts it asking, --auto refuses. Nothing is offered without a terminal
-export OCULUS_AGENT_STRATA_NAME=test.Missing
-out=$(OCULUS_AGENT_CABINET_DIR=$HOME/Cabinet $bin --url "oculus-agent://cabinet?dir=$HOME/Cabinet/snake" 2>&1 < /dev/null) || fail "cabinet run without Strata did not start: $out"
+export ORBYLIS_AGENT_STRATA_NAME=test.Missing
+out=$(ORBYLIS_AGENT_CABINET_DIR=$HOME/Cabinet $bin --url "orbylis-agent://cabinet?dir=$HOME/Cabinet/snake" 2>&1 < /dev/null) || fail "cabinet run without Strata did not start: $out"
 echo "$out" | grep -q "ARGS:Read GAME.md" || fail "cabinet run without Strata was not asking: $out"
 echo "$out" | grep -q "not installed" || fail "Strata not named: $out"
 out=$($bin --auto 2>&1 < /dev/null) && fail "--auto started without Strata: $out"
 echo "$out" | grep -q "ARGS:" && fail "agent ran without Strata: $out"
-export OCULUS_AGENT_STRATA_NAME=test.Strata
+export ORBYLIS_AGENT_STRATA_NAME=test.Strata
 
 # Codex gets its own flags, as separate arguments (it has no --full-auto)
 out=$($bin --agent codex --auto --no-snapshot 2>&1) || fail "codex auto run failed: $out"
@@ -168,7 +168,7 @@ echo "$out" | grep -q "ARGS:--sandbox workspace-write --ask-for-approval never" 
 # An agent with no run-without-asking mode refuses --auto
 
 echo '{"agents":[{"id":"noauto","name":"No Auto","binary":"noauto","mise":"noauto"}]}' > $work/catalog-noauto.json
-out=$(OCULUS_AGENT_NOAUTO_BINARY=$work/fakeagent OCULUS_AGENT_CATALOG=$work/catalog-noauto.json $bin --agent noauto --auto 2>&1) && fail "an agent with no run-without-asking mode accepted --auto"
+out=$(ORBYLIS_AGENT_NOAUTO_BINARY=$work/fakeagent ORBYLIS_AGENT_CATALOG=$work/catalog-noauto.json $bin --agent noauto --auto 2>&1) && fail "an agent with no run-without-asking mode accepted --auto"
 echo "$out" | grep -q "no run-without-asking" || fail "wrong refusal: $out"
 
 # Local models are for the session asked for, set up for the agent in the way that agent takes it, and touch nothing else.
@@ -186,17 +186,17 @@ echo "$out" | grep -q "ENV:ANTHROPIC_MODEL=fake" || fail "wrong or no model: $ou
 echo "$out" | grep -q "ENV:ANTHROPIC_AUTH_TOKEN=local" || fail "no token: $out"
 echo "$out" | grep -q "ENV:OPENAI_" && fail "OpenAI variables set for Claude: $out"
 # Its own config folder (with no sign-in) so the stored login is never sent to the local address; the person's own is not changed
-echo "$out" | grep -Eq "ENV:CLAUDE_CONFIG_DIR=.*/oculus-agent/claude-local" || fail "no separate config folder: $out"
-[ -f "$XDG_STATE_HOME/oculus-agent/claude-local/.claude.json" ] || fail "config folder not set up"
+echo "$out" | grep -Eq "ENV:CLAUDE_CONFIG_DIR=.*/orbylis-agent/claude-local" || fail "no separate config folder: $out"
+[ -f "$XDG_STATE_HOME/orbylis-agent/claude-local/.claude.json" ] || fail "config folder not set up"
 [ ! -e $work/home/.claude/.claude.json ] || fail "the person's own Claude folder was changed"
 echo "$out" | grep -q '"id":"fake"' || fail "bridge did not reach the model socket: $out"
 # Codex: flags for this run only (its own provider list is not edited), the Responses API, a key it reads from a variable
 out=$($bin --agent codex --local 2>&1) || fail "codex local run failed: $out"
-echo "$out" | grep -Eq 'ARGS:-c model_providers.oculus=\{name="Oculus",base_url="http://127.0.0.1:[0-9]+/v1",wire_api="responses",env_key="OCULUS_LOCAL_KEY"\} -c model_provider="oculus" -c model="fake"' || fail "codex flags wrong: $out"
-echo "$out" | grep -q "ENV:OCULUS_LOCAL_KEY=local" || fail "codex key not set: $out"
+echo "$out" | grep -Eq 'ARGS:-c model_providers.orbylis=\{name="Orbylis",base_url="http://127.0.0.1:[0-9]+/v1",wire_api="responses",env_key="ORBYLIS_LOCAL_KEY"\} -c model_provider="orbylis" -c model="fake"' || fail "codex flags wrong: $out"
+echo "$out" | grep -q "ENV:ORBYLIS_LOCAL_KEY=local" || fail "codex key not set: $out"
 echo "$out" | grep -q "ENV:OPENAI_API_KEY" && fail "OPENAI_API_KEY set for codex, which would override its own sign-in: $out"
 # Qwen Code: forced to its OpenAI mode, because a stored sign-in choice would otherwise win over the environment
-out=$(OCULUS_AGENT_QWEN_BINARY=$work/fakeagent $bin --agent qwen --local 2>&1) || fail "qwen local run failed: $out"
+out=$(ORBYLIS_AGENT_QWEN_BINARY=$work/fakeagent $bin --agent qwen --local 2>&1) || fail "qwen local run failed: $out"
 echo "$out" | grep -q "ARGS:--auth-type openai" || fail "qwen not forced to its OpenAI mode: $out"
 echo "$out" | grep -q "ENV:OPENAI_BASE_URL=http://127.0.0.1:[0-9]*/v1" || fail "qwen endpoint missing: $out"
 # --local with --auto: the local flags come first, then the run-without-asking ones
@@ -225,14 +225,14 @@ echo "$out" | grep -q "only talks to Google" || fail "no reason given: $out"
 echo "$out" | grep -q "ARGS:" && fail "agy ran with --local"
 # A config file written for one run, readable by the person only, gone afterwards
 out=$($bin --agent opencode --local 2>&1) || fail "opencode local run failed: $out"
-echo "$out" | grep -Eq 'CONFIG:.*"baseURL":"http://127.0.0.1:[0-9]+/v1".*"model":"oculus/fake"' || fail "opencode config wrong: $out"
+echo "$out" | grep -Eq 'CONFIG:.*"baseURL":"http://127.0.0.1:[0-9]+/v1".*"model":"orbylis/fake"' || fail "opencode config wrong: $out"
 # OpenCode's background service would not see that config, so it gets one of its own
 echo "$out" | grep -q "ARGS:--standalone" || fail "opencode local run shares the service: $out"
 # Its screen has no --model, so a cloud model goes in the config too
 out=$($bin --agent opencode --model cloud:opencode/big 2>&1) || fail "opencode model run failed: $out"
 echo "$out" | grep -q "ARGS:--standalone$" || fail "opencode model args wrong: $out"
 echo "$out" | grep -qF 'ENV:OPENCODE_CONFIG_CONTENT={"model":"opencode/big"}' || fail "opencode model not set: $out"
-[ -z "$(ls $XDG_RUNTIME_DIR/oculus-agent | grep -- -local.json)" ] || fail "temporary config left behind: $(ls $XDG_RUNTIME_DIR/oculus-agent)"
+[ -z "$(ls $XDG_RUNTIME_DIR/orbylis-agent | grep -- -local.json)" ] || fail "temporary config left behind: $(ls $XDG_RUNTIME_DIR/orbylis-agent)"
 # No model that can use tools: refused, never quietly sent to a cloud model
 cat > $work/models-empty.py <<PY
 import socketserver, os
@@ -240,20 +240,20 @@ class H(socketserver.StreamRequestHandler):
     def handle(self):
         path = self.rfile.readline().split()[1]
         while self.rfile.readline().strip(): pass
-        body = b'{"data":[{"id":"other"}]}' if path != b"/oculus/v1/catalog" else b'{"models":[{"id":"other","kind":"image","tools":false}]}'
+        body = b'{"data":[{"id":"other"}]}' if path != b"/orbylis/v1/catalog" else b'{"models":[{"id":"other","kind":"image","tools":false}]}'
         self.wfile.write(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % len(body) + body)
 PY
-mv $XDG_RUNTIME_DIR/oculus-models/api.sock $XDG_RUNTIME_DIR/oculus-models/api.sock.real
+mv $XDG_RUNTIME_DIR/orbylis-models/api.sock $XDG_RUNTIME_DIR/orbylis-models/api.sock.real
 python3 - <<PY &
 import runpy, sys
 sys.argv = ["x"]
-exec(open("$work/models-empty.py").read() + '\nsocketserver.UnixStreamServer("$XDG_RUNTIME_DIR/oculus-models/api.sock", H).serve_forever()')
+exec(open("$work/models-empty.py").read() + '\nsocketserver.UnixStreamServer("$XDG_RUNTIME_DIR/orbylis-models/api.sock", H).serve_forever()')
 PY
 sleep 0.5
 out=$($bin --local 2>&1) && fail "local run started with no usable model: $out"
 echo "$out" | grep -q "No model that can use tools" || fail "wrong message with no usable model: $out"
 echo "$out" | grep -q "ARGS:" && fail "agent ran with no usable model"
-kill %3 2>/dev/null; rm -f $XDG_RUNTIME_DIR/oculus-models/api.sock; mv $XDG_RUNTIME_DIR/oculus-models/api.sock.real $XDG_RUNTIME_DIR/oculus-models/api.sock
+kill %3 2>/dev/null; rm -f $XDG_RUNTIME_DIR/orbylis-models/api.sock; mv $XDG_RUNTIME_DIR/orbylis-models/api.sock.real $XDG_RUNTIME_DIR/orbylis-models/api.sock
 
 # The agent list says what is installed, signed in, and able to use the models on this computer
 list=$($bin --list --json) || fail "list failed"
@@ -280,17 +280,17 @@ esac
 exit 1
 MISE
 chmod +x $work/fakemise
-export OCULUS_AGENT_MISE=$work/fakemise PATH=$work/bin:$PATH
+export ORBYLIS_AGENT_MISE=$work/fakemise PATH=$work/bin:$PATH
 out=$($bin --agent goose --yes -- hello 2>&1) || fail "install and run failed: $out"
 grep -qx "mise use --global goose-agent@latest" $work/mise.log || fail "goose not installed with mise: $(cat $work/mise.log)"
 echo "$out" | grep -q "ARGS:hello" || fail "goose did not start after installing: $out"
 # Not asked (no terminal, no --yes): nothing is installed, and the way to do it is said
 : > $work/mise.log
 out=$($bin --agent qwen < /dev/null 2>&1) && fail "qwen started without being installed: $out"
-echo "$out" | grep -q "oculus-agent --install --agent qwen" || fail "no way to install said: $out"
+echo "$out" | grep -q "orbylis-agent --install --agent qwen" || fail "no way to install said: $out"
 ! grep -q 'use --global' $work/mise.log || fail "installed without being asked: $(cat $work/mise.log)"
 # For a shell that did not find a command: offered only for an agent we know, and with nothing said when AI is off
-out=$(OCULUS_AGENT_AI_ENABLED=0 $bin --offer --agent goose --yes 2>&1); [ $? = 127 ] && [ -z "$out" ] || fail "--offer said something with AI off: $out"
+out=$(ORBYLIS_AGENT_AI_ENABLED=0 $bin --offer --agent goose --yes 2>&1); [ $? = 127 ] && [ -z "$out" ] || fail "--offer said something with AI off: $out"
 out=$($bin --offer --agent not-an-agent 2>&1); [ $? = 127 ] && [ -z "$out" ] || fail "--offer said something for an unknown command: $out"
 rm -f $work/bin/goose; : > $work/mise.log
 $bin --path --agent goose >/dev/null 2>&1 && fail "--path found an agent that is not installed"
@@ -298,7 +298,7 @@ $bin --offer --agent goose --yes >/dev/null 2>&1 || fail "--offer failed"
 grep -qx "mise use --global goose-agent@latest" $work/mise.log || fail "--offer did not install: $(cat $work/mise.log)"
 [ "$($bin --path --agent goose)" = "$work/bin/goose" ] || fail "--path wrong: $($bin --path --agent goose)"
 # A supervised account: a parent who allowed the agent launcher has not allowed installing one
-mkdir -p $work/policy; export OCULUS_AI_POLICY_DIR=$work/policy
+mkdir -p $work/policy; export ORBYLIS_AI_POLICY_DIR=$work/policy
 printf 'agents\nask\n' > $work/policy/$(id -u)
 : > $work/mise.log; rm -f $work/bin/qwen
 out=$($bin --agent qwen --yes 2>&1) && fail "installed on a supervised account without a parent's yes: $out"
@@ -309,7 +309,7 @@ out=$($bin --install --agent qwen --yes 2>&1) && fail "--install worked on a sup
 printf 'agents\nask\nagent-installs\n' > $work/policy/$(id -u)
 $bin --install --agent qwen --yes >/dev/null 2>&1 || fail "install failed after a parent allowed it"
 grep -q 'use --global' $work/mise.log || fail "nothing installed after a parent allowed it"
-unset OCULUS_AI_POLICY_DIR; rm -f $work/bin/qwen $work/bin/node; : > $work/mise.log
+unset ORBYLIS_AI_POLICY_DIR; rm -f $work/bin/qwen $work/bin/node; : > $work/mise.log
 # Node first for the agents that run on it
 out=$($bin --install --agent qwen --yes 2>&1) || fail "--install failed: $out"
 [ "$(grep -n 'use --global' $work/mise.log | sed 's/.*global //' | tr '\n' ' ')" = "node@lts npm:@qwen-code/qwen-code@latest " ] || fail "node not installed first: $(cat $work/mise.log)"
@@ -320,7 +320,7 @@ echo "$out" | grep -q "LOGIN:auth login" || fail "claude sign-in not run: $out"
 echo "$out" | grep -q "ARGS:hi" || fail "claude did not start after signing in: $out"
 rm -f $FAKE_STATE
 out=$($bin -- hi < /dev/null 2>&1) && fail "agent started without being signed in: $out"
-echo "$out" | grep -q "oculus-agent --login --agent claude" || fail "no way to sign in said: $out"
+echo "$out" | grep -q "orbylis-agent --login --agent claude" || fail "no way to sign in said: $out"
 [ "$($bin --status)" = "not-signed-in" ] || fail "status wrong"
 touch $FAKE_STATE; [ "$($bin --status)" = "signed-in" ] || fail "status wrong when signed in"
 unset FAKE_STATE
@@ -328,26 +328,26 @@ unset FAKE_STATE
 # The exit status passes through; unknown and missing agents say so
 FAKE_EXIT=3 $bin >/dev/null 2>&1; [ $? = 3 ] || fail "exit status not passed on"
 $bin --agent nope >/dev/null 2>&1; [ $? = 2 ] || fail "unknown agent accepted"
-OCULUS_AGENT_CODEX_BINARY= PATH=/nonexistent $bin --agent codex 2>&1 | grep -q "not installed" || fail "missing agent not reported"
+ORBYLIS_AGENT_CODEX_BINARY= PATH=/nonexistent $bin --agent codex 2>&1 | grep -q "not installed" || fail "missing agent not reported"
 # Cabinet links: only a folder directly inside the Cabinet directory is accepted, and the agent starts there with a snapshot
-export OCULUS_AGENT_CABINET_DIR=$work/home/Cabinet; mkdir -p $work/home/Cabinet/pong $work/outside; ln -s $work/outside $work/home/Cabinet/sneaky
+export ORBYLIS_AGENT_CABINET_DIR=$work/home/Cabinet; mkdir -p $work/home/Cabinet/pong $work/outside; ln -s $work/outside $work/home/Cabinet/sneaky
 rm -f $work/strata.log
-out=$($bin --url "oculus-agent://cabinet?dir=$work/home/Cabinet/pong" 2>&1) || fail "cabinet link failed: $out"
+out=$($bin --url "orbylis-agent://cabinet?dir=$work/home/Cabinet/pong" 2>&1) || fail "cabinet link failed: $out"
 echo "$out" | grep -q "ARGS:--dangerously-skip-permissions Read GAME.md" || fail "cabinet run not automatic with a first message: $out"
 grep -q "Before a Claude Code session" $work/strata.log || fail "cabinet run took no snapshot"
-out=$($bin --agent opencode --url "oculus-agent://cabinet?dir=$work/home/Cabinet/pong" 2>&1) || fail "opencode cabinet link failed: $out"
+out=$($bin --agent opencode --url "orbylis-agent://cabinet?dir=$work/home/Cabinet/pong" 2>&1) || fail "opencode cabinet link failed: $out"
 echo "$out" | grep -q "ARGS:--auto --prompt Read GAME.md" || fail "opencode first message wrong: $out"
 for bad in "$work/outside" "$work/home/Cabinet" "$work/home/Cabinet/sneaky" "$work/home/Cabinet/pong/../../outside" "$work/home/Cabinet/nothing" "relative"; do
-    out=$($bin --url "oculus-agent://cabinet?dir=$bad" 2>&1) && fail "accepted $bad: $out"
+    out=$($bin --url "orbylis-agent://cabinet?dir=$bad" 2>&1) && fail "accepted $bad: $out"
     echo "$out" | grep -q "ARGS:" && fail "agent ran for $bad"
 done
 $bin --url "http://cabinet?dir=$work/home/Cabinet/pong" >/dev/null 2>&1 && fail "accepted another scheme"
-$bin --url "oculus-agent://evil?dir=$work/home/Cabinet/pong" >/dev/null 2>&1 && fail "accepted another host"
+$bin --url "orbylis-agent://evil?dir=$work/home/Cabinet/pong" >/dev/null 2>&1 && fail "accepted another host"
 
 # Ask links: a checkout in the home, and nothing starts without a yes at a terminal
 mkdir -p $work/home/checkout/.git
 printf '[remote "origin"]\n\turl = https://github.com/octo/repo.git\n' > $work/home/checkout/.git/config
-ask="oculus-agent://ask?dir=$work/home/checkout&repo=https%3A%2F%2Fgithub.com%2Focto%2Frepo.git&prompt=Help%20me"
+ask="orbylis-agent://ask?dir=$work/home/checkout&repo=https%3A%2F%2Fgithub.com%2Focto%2Frepo.git&prompt=Help%20me"
 out=$($bin --url "$ask" 2>&1 < /dev/null) && fail "ask link started without a yes: $out"
 echo "$out" | grep -q "Help me" || fail "ask link did not show the message: $out"
 echo "$out" | grep -q "ARGS:" && fail "agent ran without a yes"
@@ -413,7 +413,7 @@ VENDORS
 python3 $work/vendors.py &
 for i in $(seq 50); do [ -s $work/port ] && break; sleep 0.1; done
 [ -s $work/port ] || fail "the stand-in vendors did not start"
-export OCULUS_AGENT_USAGE_BASE=http://127.0.0.1:$(cat $work/port)
+export ORBYLIS_AGENT_USAGE_BASE=http://127.0.0.1:$(cat $work/port)
 
 cat > $work/fakecodex <<'CODEX'
 #!/bin/bash
@@ -432,7 +432,7 @@ cat <<'JSON'
 JSON
 AGY
 chmod +x $work/fakecodex $work/fakeagy
-export OCULUS_AGENT_CODEX_BINARY=$work/fakecodex OCULUS_AGENT_AGY_BINARY=$work/fakeagy OCULUS_AGENT_COPILOT_BINARY=$work/fakeagent OCULUS_AGENT_GEMINI_BINARY=$work/fakeagent
+export ORBYLIS_AGENT_CODEX_BINARY=$work/fakecodex ORBYLIS_AGENT_AGY_BINARY=$work/fakeagy ORBYLIS_AGENT_COPILOT_BINARY=$work/fakeagent ORBYLIS_AGENT_GEMINI_BINARY=$work/fakeagent
 
 check() { echo "$1" | python3 -c '
 import json, sys
@@ -455,13 +455,13 @@ assert w("opencode") == [("5h", "", 0.05), ("week", "", 0.5), ("month", "", 1.0)
 assert a["gemini"]["status"] == "unsupported" and not a["gemini"]["limits"]
 ' "usage"
 grep -qx "/api/oauth/usage Bearer claude-token oauth-2025-04-20" $work/http.log || fail "claude request wrong: $(cat $work/http.log)"
-[ "$(stat -c %a $XDG_CACHE_HOME/oculus-agent/usage.json)" = 600 ] || fail "cache readable by others"
-grep -q "claude-token\|go-key\|gh-test" $XDG_CACHE_HOME/oculus-agent/usage.json && fail "a token was kept in the cache"
+[ "$(stat -c %a $XDG_CACHE_HOME/orbylis-agent/usage.json)" = 600 ] || fail "cache readable by others"
+grep -q "claude-token\|go-key\|gh-test" $XDG_CACHE_HOME/orbylis-agent/usage.json && fail "a token was kept in the cache"
 # Asked again within a minute, nothing is asked of anyone
 : > $work/http.log; $bin --usage --json >/dev/null; [ ! -s $work/http.log ] || fail "asked again at once: $(cat $work/http.log)"
 
 # A check that fails keeps the last numbers, marked as old
-again() { sed -i 's/"retry_at" *: *[0-9]*/"retry_at":0/g' $XDG_CACHE_HOME/oculus-agent/usage.json; }
+again() { sed -i 's/"retry_at" *: *[0-9]*/"retry_at":0/g' $XDG_CACHE_HOME/orbylis-agent/usage.json; }
 echo 429 > $work/http-status; again
 check "$($bin --usage --json)" 'assert a["claude"]["status"] == "unavailable" and a["claude"]["stale"] and len(w("claude")) == 3, a["claude"]' "429"
 echo 302 > $work/http-status; again; : > $work/http.log
@@ -484,6 +484,6 @@ rm $CLAUDE_CONFIG_DIR/.credentials.json $CODEX_HOME/auth.json; again
 check "$($bin --usage --json)" 'assert a["claude"]["status"] == "signed-out" and a["codex"]["status"] == "signed-out"' "no sign-in"
 echo '{"auth_mode":"apikey","OPENAI_API_KEY":"sk"}' > $CODEX_HOME/auth.json; again
 check "$($bin --usage --json)" 'assert a["codex"]["status"] == "unsupported"' "api key"
-out=$(OCULUS_AGENT_AI_ENABLED=0 $bin --usage --json 2>&1) && fail "usage read with AI off: $out"
+out=$(ORBYLIS_AGENT_AI_ENABLED=0 $bin --usage --json 2>&1) && fail "usage read with AI off: $out"
 
 echo OK

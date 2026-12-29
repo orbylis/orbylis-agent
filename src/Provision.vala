@@ -1,4 +1,4 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 public enum State {
     NOT_INSTALLED,
@@ -21,7 +21,7 @@ public enum State {
 // command from the agent list, never something the person or an agent typed.
 public class Provision : Object {
     static string mise_program () {
-        return Environment.get_variable ("OCULUS_AGENT_MISE") ?? "mise";
+        return Environment.get_variable ("ORBYLIS_AGENT_MISE") ?? "mise";
     }
 
     static string mise_data () {
@@ -101,10 +101,10 @@ public class Provision : Object {
         }
     }
 
-    // A supervised account has a lock only root can change, /var/lib/oculus-family-ai/<uid>, with one allowed feature per
-    // line; no file means nobody restricts the account. OCULUS_AI_POLICY_DIR moves it (tests).
+    // A supervised account has a lock only root can change, /var/lib/orbylis-family-ai/<uid>, with one allowed feature per
+    // line; no file means nobody restricts the account. ORBYLIS_AI_POLICY_DIR moves it (tests).
     public static bool parent_permits (string feature) {
-        var dir = Environment.get_variable ("OCULUS_AI_POLICY_DIR") ?? "/var/lib/oculus-family-ai";
+        var dir = Environment.get_variable ("ORBYLIS_AI_POLICY_DIR") ?? "/var/lib/orbylis-family-ai";
         string text;
         try {
             FileUtils.get_contents (Path.build_filename (dir, ((uint) Posix.getuid ()).to_string ()), out text);
@@ -123,8 +123,8 @@ public class Provision : Object {
     public static bool install_allowed () {
         if (parent_permits ("agent-installs")) return true;
         try {
-            Bus.get_sync (BusType.SYSTEM).call_sync ("com.oculusdesktop.Family1", "/com/oculusdesktop/Family1",
-                "com.oculusdesktop.Family1", "AskAi", new Variant ("(s)", "agent-installs"), null, DBusCallFlags.NONE, 5000);
+            Bus.get_sync (BusType.SYSTEM).call_sync ("org.orbylis.Family1", "/org/orbylis/Family1",
+                "org.orbylis.Family1", "AskAi", new Variant ("(s)", "agent-installs"), null, DBusCallFlags.NONE, 5000);
             stderr.printf ("A parent has to allow installing coding agents. A request has been sent.\n");
         } catch (Error e) {
             stderr.printf ("A parent has to allow installing coding agents.\n");

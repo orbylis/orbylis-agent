@@ -1,6 +1,6 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
-// An app asks for an agent in a checkout with a link: oculus-agent://ask?dir=<folder>&repo=<remote>&prompt=<text>,
+// An app asks for an agent in a checkout with a link: orbylis-agent://ask?dir=<folder>&repo=<remote>&prompt=<text>,
 // with agent=<id> to name which. A web
 // page can open such a link as well as an app can, so what it names is checked here and the person is shown the folder
 // and the whole message before anything starts.
@@ -20,7 +20,7 @@ public class Request : Object {
     }
 
     public static bool is_ask (string url) {
-        return url.has_prefix ("oculus-agent://ask?");
+        return url.has_prefix ("orbylis-agent://ask?");
     }
 
     // The request a link makes, or null for one not accepted
@@ -28,7 +28,7 @@ public class Request : Object {
         HashTable<string, string> params;
         try {
             var uri = Uri.parse (url, UriFlags.NONE);
-            if (uri.get_scheme () != "oculus-agent" || uri.get_host () != "ask" || uri.get_query () == null) return null;
+            if (uri.get_scheme () != "orbylis-agent" || uri.get_host () != "ask" || uri.get_query () == null) return null;
             params = Uri.parse_params (uri.get_query (), -1, "&", UriParamsFlags.NONE);
         } catch (Error e) {
             return null;
@@ -115,7 +115,7 @@ public class Request : Object {
     }
 
     private static string waiting_folder () {
-        return Path.build_filename (Environment.get_user_runtime_dir (), "oculus-agent", "requests");
+        return Path.build_filename (Environment.get_user_runtime_dir (), "orbylis-agent", "requests");
     }
 
     // Keeps a link until the terminal picks it up
@@ -143,7 +143,7 @@ public class Request : Object {
     }
 
     public static string[] terminal_argv (string terminal, string path) {
-        return { terminal, "-e", "oculus-agent --request %s".printf (Shell.quote (path)) };
+        return { terminal, "-e", "orbylis-agent --request %s".printf (Shell.quote (path)) };
     }
 }
 

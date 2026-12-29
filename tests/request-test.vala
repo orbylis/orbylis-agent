@@ -1,4 +1,4 @@
-using OculusAgent;
+using OrbylisAgent;
 
 const string REMOTE = "git@github.com:octo/repo.git";
 
@@ -29,7 +29,7 @@ void put (string path, string text) {
 }
 
 string ask_link (string dir, string repo = REMOTE, string prompt = "Help me with this.\nThanks") {
-    return "oculus-agent://ask?dir=%s&repo=%s&prompt=%s".printf (
+    return "orbylis-agent://ask?dir=%s&repo=%s&prompt=%s".printf (
         Uri.escape_string (dir, null, false), Uri.escape_string (repo, null, false),
         Uri.escape_string (prompt, null, false));
 }
@@ -85,13 +85,13 @@ void test_messages_refused () {
 
 void test_links_refused () {
     foreach (var url in new string[] {
-        "oculus-agent://ask", "oculus-agent://ask?dir=/x", "https://ask?dir=/x&repo=y&prompt=z",
-        "oculus-agent://cabinet?dir=/x&repo=y&prompt=z", "nonsense"
+        "orbylis-agent://ask", "orbylis-agent://ask?dir=/x", "https://ask?dir=/x&repo=y&prompt=z",
+        "orbylis-agent://cabinet?dir=/x&repo=y&prompt=z", "nonsense"
     }) {
         assert_null (Request.from_url (url));
     }
     assert_true (Request.is_ask (ask_link (checkout)));
-    assert_false (Request.is_ask ("oculus-agent://cabinet?dir=/x"));
+    assert_false (Request.is_ask ("orbylis-agent://cabinet?dir=/x"));
 }
 
 void test_kept_once () {

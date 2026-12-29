@@ -6,8 +6,8 @@ TestDBus bus;
 Subprocess service;
 DBusConnection connection;
 
-const string NAME = "com.oculusdesktop.AgentTasks";
-const string OBJECT = "/com/oculusdesktop/AgentTasks";
+const string NAME = "org.orbylis.AgentTasks";
+const string OBJECT = "/org/orbylis/AgentTasks";
 
 const string AGENT = """#!/bin/bash
 # Asked which models there are
@@ -88,7 +88,7 @@ void serve_models (SocketListener listener) {
                 if ("\r\n\r\n" in request.str && (request.str.has_prefix ("GET ") || request.str.has_suffix ("}"))) break;
             }
             var body = "{\"data\":[{\"id\":\"fake-local\"}]}";
-            if ("/oculus/v1/catalog" in request.str) {
+            if ("/orbylis/v1/catalog" in request.str) {
                 body = "{\"models\":[{\"id\":\"fake-local\",\"name\":\"Fake Local\",\"kind\":\"coding\",\"tools\":true}]}";
             } else if (request.str.has_prefix ("POST ")) {
                 put (at ("reached"), request.str);
@@ -139,7 +139,7 @@ int asked () {
 
 void forget (string answer) {
     FileUtils.unlink (at ("asked"));
-    put (at ("config/glib-2.0/settings/keyfile"), "[com/oculusdesktop/agent]\ntask-apps=@as []\n");
+    put (at ("config/glib-2.0/settings/keyfile"), "[org/orbylis/agent]\ntask-apps=@as []\n");
     put (at ("answer"), answer);
 }
 
@@ -290,7 +290,7 @@ void refused_model (string model) {
         run ("prompt", false, "A task", null, model);
         assert_not_reached ();
     } catch (Error e) {
-        assert_true ("com.oculusdesktop.AgentTasks.Error" in e.message);
+        assert_true ("org.orbylis.AgentTasks.Error" in e.message);
     }
 }
 
@@ -353,7 +353,7 @@ void refused (string title, string prompt, string? where = null) {
         run (prompt, false, title, where);
         assert_not_reached ();
     } catch (Error e) {
-        assert_true ("com.oculusdesktop.AgentTasks.Error" in e.message);
+        assert_true ("org.orbylis.AgentTasks.Error" in e.message);
     }
 }
 
@@ -423,7 +423,7 @@ int main (string[] args) {
     DirUtils.create (at ("schemas"), 0700);
 
     try {
-        var xml = "com.oculusdesktop.agent.gschema.xml";
+        var xml = "org.orbylis.agent.gschema.xml";
         File.new_build_filename (source, "data", xml).copy (File.new_for_path (at ("schemas/" + xml)), FileCopyFlags.NONE);
         new Subprocess (SubprocessFlags.NONE, "glib-compile-schemas", at ("schemas")).wait_check ();
 
@@ -432,17 +432,17 @@ int main (string[] args) {
             { "HOME", at ("home") }, { "XDG_RUNTIME_DIR", at ("run") }, { "XDG_CONFIG_HOME", at ("config") },
             { "XDG_CACHE_HOME", at ("cache") },
             { "GSETTINGS_BACKEND", "keyfile" }, { "GSETTINGS_SCHEMA_DIR", at ("schemas") },
-            { "OCULUS_AI_POLICY_DIR", at ("policy") }, { "OCULUS_AGENT_CATALOG", source + "/data/agents.json" },
-            { "OCULUS_AGENT_TASK_TOOLS", source + "/data/task-tools.json" }, { "OCULUS_AGENT_TASK_TMP", at ("jobs") },
-            { "OCULUS_AGENT_CLAUDE_BINARY", at ("claude") }, { "OCULUS_AGENT_CONSENT", at ("consent") },
-            { "OCULUS_AGENT_PASTA", at ("pasta") }, { "OCULUS_AGENT_SCOPE", "" },
-            { "OCULUS_AGENT_TASKS_CALLER", "org.example.App" }, { "TASKS_TEST_PRIVATE", at ("home/private.txt") }
+            { "ORBYLIS_AI_POLICY_DIR", at ("policy") }, { "ORBYLIS_AGENT_CATALOG", source + "/data/agents.json" },
+            { "ORBYLIS_AGENT_TASK_TOOLS", source + "/data/task-tools.json" }, { "ORBYLIS_AGENT_TASK_TMP", at ("jobs") },
+            { "ORBYLIS_AGENT_CLAUDE_BINARY", at ("claude") }, { "ORBYLIS_AGENT_CONSENT", at ("consent") },
+            { "ORBYLIS_AGENT_PASTA", at ("pasta") }, { "ORBYLIS_AGENT_SCOPE", "" },
+            { "ORBYLIS_AGENT_TASKS_CALLER", "org.example.App" }, { "TASKS_TEST_PRIVATE", at ("home/private.txt") }
         };
         for (int i = 0; i < env.length[0]; i++) launcher.setenv (env[i, 0], env[i, 1], true);
-        DirUtils.create (at ("run/oculus-models"), 0700);
+        DirUtils.create (at ("run/orbylis-models"), 0700);
         var listener = new SocketListener ();
         SocketAddress used;
-        listener.add_address (new UnixSocketAddress (at ("run/oculus-models/api.sock")), SocketType.STREAM, SocketProtocol.DEFAULT, null, out used);
+        listener.add_address (new UnixSocketAddress (at ("run/orbylis-models/api.sock")), SocketType.STREAM, SocketProtocol.DEFAULT, null, out used);
         new Thread<void> ("models", () => serve_models (listener));
         service = launcher.spawn (binary, "--tasks-service");
 

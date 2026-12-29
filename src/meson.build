@@ -1,5 +1,5 @@
 executable(
-    'oculus-agent',
+    'orbylis-agent',
     'Agents.vala',
     'Bridge.vala',
     'Choice.vala',
@@ -27,7 +27,7 @@ executable(
 )
 # The question asked before an app's first task
 executable(
-    'oculus-agent-consent',
+    'orbylis-agent-consent',
     'Consent.vala',
     dependencies: [dependency('gtk4'), dependency('granite-7')],
     install: true

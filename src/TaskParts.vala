@@ -1,4 +1,4 @@
-namespace OculusAgent.Tasks {
+namespace OrbylisAgent.Tasks {
 
 // The parts of the task service that stand on their own: what may be reached, which folder was meant, and what may leave.
 
@@ -19,7 +19,7 @@ public static string firewall (string[] local_prefixes) {
     foreach (unowned var prefix in local_prefixes) {
         (":" in prefix ? v6 : v4).append (", " + prefix);
     }
-    return """table inet oculus {
+    return """table inet orbylis {
   chain out {
     type filter hook output priority 0;
     oif "lo" accept

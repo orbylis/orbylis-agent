@@ -7,7 +7,7 @@ System Settings, Desktop, has all of this. From a terminal:
 Set the desktop's own key; apps and the panel follow it. Do not set `org.gnome.desktop.interface color-scheme`.
 
 ```sh
-S=io.elementary.settings-daemon.prefers-color-scheme
+S=org.orbylis.settings-daemon.prefers-color-scheme
 gsettings get $S color-scheme
 gsettings set $S color-scheme 'prefer-dark'      # or 'no-preference' for light
 ```
@@ -27,8 +27,8 @@ The accent belongs to the account, not to GSettings. Do not set `gtk-theme` by h
 
 ```sh
 user=/org/freedesktop/Accounts/User$(id -u)
-busctl --system get-property org.freedesktop.Accounts $user io.elementary.pantheon.AccountsService PrefersAccentColor
-busctl --system set-property org.freedesktop.Accounts $user io.elementary.pantheon.AccountsService PrefersAccentColor i 5
+busctl --system get-property org.freedesktop.Accounts $user org.orbylis.pantheon.AccountsService PrefersAccentColor
+busctl --system set-property org.freedesktop.Accounts $user org.orbylis.pantheon.AccountsService PrefersAccentColor i 5
 ```
 
 ## Wallpaper

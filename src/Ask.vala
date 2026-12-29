@@ -1,4 +1,4 @@
-namespace OculusAgent.Ask {
+namespace OrbylisAgent.Ask {
 
 // One answer from an agent to one prompt, for programs to call. The prompt may carry text other people wrote, so three
 // things keep that text from doing harm:
@@ -24,7 +24,7 @@ internal class SignIn {
 
 // A parent has a say over supervised accounts, and nothing asks a parent about this yet
 internal static bool supervised () {
-    var dir = Environment.get_variable ("OCULUS_AI_POLICY_DIR") ?? "/var/lib/oculus-family-ai";
+    var dir = Environment.get_variable ("ORBYLIS_AI_POLICY_DIR") ?? "/var/lib/orbylis-family-ai";
     return FileUtils.test (Path.build_filename (dir, ((uint) Posix.getuid ()).to_string ()), FileTest.EXISTS);
 }
 
@@ -87,7 +87,7 @@ static int64 jwt_expiry (string token) {
 }
 
 static string? keyring_entry () throws Error {
-    var override_file = Environment.get_variable ("OCULUS_AGENT_KEYRING_FILE");
+    var override_file = Environment.get_variable ("ORBYLIS_AGENT_KEYRING_FILE");
     if (override_file != null) {
         string text;
         FileUtils.get_contents (override_file, out text);
@@ -152,7 +152,7 @@ internal static bool expires_within (SignIn s, int seconds) {
 
 // What an agent prints besides its answer, which is only wanted when looking for a fault
 static SubprocessFlags chatter () {
-    return Environment.get_variable ("OCULUS_AGENT_DEBUG") != null ? SubprocessFlags.NONE : SubprocessFlags.STDERR_SILENCE;
+    return Environment.get_variable ("ORBYLIS_AGENT_DEBUG") != null ? SubprocessFlags.NONE : SubprocessFlags.STDERR_SILENCE;
 }
 
 // What goes on the agent's standard input
@@ -221,7 +221,7 @@ static bool communicate (SubprocessLauncher launcher, string[] argv, string inpu
 
 // The agent renews its own sign-in when it needs to. It is run here outside the sandbox with nothing from anyone else.
 internal static void renew (Agent agent, string binary) throws Error {
-    var empty = DirUtils.make_tmp ("oculus-agent-renew-XXXXXX");
+    var empty = DirUtils.make_tmp ("orbylis-agent-renew-XXXXXX");
     var launcher = new SubprocessLauncher (SubprocessFlags.STDIN_PIPE | SubprocessFlags.STDOUT_PIPE | chatter ());
     launcher.set_cwd (empty);
     launcher.setenv ("PATH", Provision.prepared_path (agent), true);
@@ -283,9 +283,9 @@ static string[] sandbox_argv (string binary, string self, string dir) {
         b += env[i];
         b += env[i + 1];
     }
-    if (Environment.get_variable ("OCULUS_AGENT_DEBUG") != null) {
+    if (Environment.get_variable ("ORBYLIS_AGENT_DEBUG") != null) {
         b += "--setenv";
-        b += "OCULUS_AGENT_DEBUG";
+        b += "ORBYLIS_AGENT_DEBUG";
         b += "1";
     }
     b += "--chdir";
@@ -331,7 +331,7 @@ int run (string id) {
             sign_in = read_sign_in (agent);
             // An agent may leave a token that still has a few minutes; only one that has run out stops us
             if (expires_within (sign_in, 60)) {
-                stderr.printf ("%s's sign-in has run out. Sign in again with: oculus-agent --login --agent %s\n", agent.name, agent.id);
+                stderr.printf ("%s's sign-in has run out. Sign in again with: orbylis-agent --login --agent %s\n", agent.name, agent.id);
                 return UNAVAILABLE;
             }
         }
@@ -343,7 +343,7 @@ int run (string id) {
     string? dir = null;
     AskProxy? proxy = null;
     try {
-        dir = DirUtils.mkdtemp (Path.build_filename (Environment.get_user_runtime_dir (), "oculus-agent-ask-XXXXXX"));
+        dir = DirUtils.mkdtemp (Path.build_filename (Environment.get_user_runtime_dir (), "orbylis-agent-ask-XXXXXX"));
         if (dir == null) throw new IOError.FAILED ("could not make a folder");
         DirUtils.create (Path.build_filename (dir, "proxy"), 0700);
         FileUtils.set_contents (Path.build_filename (dir, "passwd"),

@@ -1,4 +1,4 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 // A model that can be chosen for an agent
 public class ModelOption : Object {
@@ -124,12 +124,12 @@ public class ModelCatalog : Object {
 
     static async ModelOption[] fetch (Agent agent) throws Error {
         var binary = agent.find ();
-        var empty = DirUtils.make_tmp ("oculus-agent-models-XXXXXX");
+        var empty = DirUtils.make_tmp ("orbylis-agent-models-XXXXXX");
         try {
             var launcher = new SubprocessLauncher (SubprocessFlags.STDIN_PIPE | SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_SILENCE);
             launcher.set_cwd (empty);
             // Some agents open a browser when they need a sign-in, even to list
-            var shadow = Path.build_filename (Environment.get_user_cache_dir (), "oculus-agent", "no-browser");
+            var shadow = Path.build_filename (Environment.get_user_cache_dir (), "orbylis-agent", "no-browser");
             DirUtils.create_with_parents (shadow, 0700);
             FileUtils.symlink ("/usr/bin/true", Path.build_filename (shadow, "xdg-open"));
             launcher.setenv ("PATH", shadow + ":" + Provision.prepared_path (agent), true);
@@ -200,7 +200,7 @@ public class ModelCatalog : Object {
 
     static async ModelOption[] codex (Subprocess child) throws Error {
         var output = new DataInputStream (child.get_stdout_pipe ());
-        send (child, "{\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"oculus-agent\",\"version\":\"1\"}}}");
+        send (child, "{\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"orbylis-agent\",\"version\":\"1\"}}}");
         ModelOption[] found = {};
         if ((yield answer (output, "1")) != null) {
             send (child, "{\"method\":\"initialized\",\"params\":{}}");
@@ -386,7 +386,7 @@ public class ModelCatalog : Object {
     // ---- The last answers ----
 
     static string cache_file () {
-        return Path.build_filename (Environment.get_user_cache_dir (), "oculus-agent", "models.json");
+        return Path.build_filename (Environment.get_user_cache_dir (), "orbylis-agent", "models.json");
     }
 
     static Json.Object? read_cache () {

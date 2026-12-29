@@ -1,6 +1,6 @@
 ---
-name: oculus-make-game
-description: Make a game the person can play in Cabinet, the games app of Oculus Desktop. Use when the person wants a game, a toy or something playful made, or wants one of their Cabinet games changed.
+name: orbylis-make-game
+description: Make a game the person can play in Cabinet, the games app of Orbylis Desktop. Use when the person wants a game, a toy or something playful made, or wants one of their Cabinet games changed.
 ---
 
 # Making a game
@@ -13,11 +13,11 @@ no network.
 Cabinet ships them. Follow them; they win over anything here.
 
 ```sh
-flatpak info --show-location com.oculusdesktop.Cabinet
+flatpak info --show-location org.orbylis.Cabinet
 ```
 
-The rules are `files/share/com.oculusdesktop.Cabinet/GAME-RULES.md` under that folder. If Cabinet is not installed, ask,
-then `flatpak install -y oculus com.oculusdesktop.Cabinet` (ask first). Cabinet opens only while AI is turned on; if it says
+The rules are `files/share/org.orbylis.Cabinet/GAME-RULES.md` under that folder. If Cabinet is not installed, ask,
+then `flatpak install -y orbylis org.orbylis.Cabinet` (ask first). Cabinet opens only while AI is turned on; if it says
 AI is off although it is on, close it and open it again.
 
 ## 2. Set up

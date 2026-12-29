@@ -1,4 +1,4 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 // How much of each agent's subscription allowance is used. Each agent is asked in its own way: with the sign-in it
 // stored (read, never written or renewed, and sent only to that agent's vendor), or by running the agent's own
@@ -211,12 +211,12 @@ public class Usage : Object {
     // The vendor's address. The tests point it at a server of their own, and only one on this computer is accepted,
     // because a sign-in is sent there.
     static string address (string origin, string path) {
-        var base_url = Environment.get_variable ("OCULUS_AGENT_USAGE_BASE");
+        var base_url = Environment.get_variable ("ORBYLIS_AGENT_USAGE_BASE");
         if (base_url != null) {
             try {
                 if (GLib.Uri.parse (base_url, UriFlags.NONE).get_host () == "127.0.0.1") return base_url + path;
             } catch (Error e) {
-                warning ("Ignoring OCULUS_AGENT_USAGE_BASE: %s", e.message);
+                warning ("Ignoring ORBYLIS_AGENT_USAGE_BASE: %s", e.message);
             }
         }
         return origin + path;
@@ -225,7 +225,7 @@ public class Usage : Object {
     // A GET with a bearer token. Redirects are not followed, so the token only goes to the address given.
     static async Json.Object? get_json (string url, string token, string? header, string? value, out uint code) {
         code = 0;
-        var session = new Soup.Session () { timeout = 10, user_agent = "oculus-agent" };
+        var session = new Soup.Session () { timeout = 10, user_agent = "orbylis-agent" };
         var message = new Soup.Message ("GET", url);
         if (message == null) return null;
         message.add_flags (Soup.MessageFlags.NO_REDIRECT);
@@ -347,7 +347,7 @@ public class Usage : Object {
         try {
             var input = child.get_stdin_pipe ();
             var output = new DataInputStream (child.get_stdout_pipe ());
-            send (input, "{\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"oculus-agent\",\"version\":\"1\"}}}");
+            send (input, "{\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"orbylis-agent\",\"version\":\"1\"}}}");
             if ((yield reply (output, 1)) != null) {
                 send (input, "{\"method\":\"initialized\",\"params\":{}}");
                 send (input, "{\"id\":2,\"method\":\"account/rateLimits/read\",\"params\":{}}");
@@ -578,7 +578,7 @@ public class Usage : Object {
     // ---- The last answers, so that opening the panel often does not ask the vendors often ----
 
     static string cache_dir () {
-        return Path.build_filename (Environment.get_user_cache_dir (), "oculus-agent");
+        return Path.build_filename (Environment.get_user_cache_dir (), "orbylis-agent");
     }
 
     public void write (Json.Builder b) {

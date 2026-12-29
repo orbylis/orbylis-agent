@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="com.oculusdesktop.agent" path="/com/oculusdesktop/agent/">
+  <schema id="org.orbylis.agent" path="/org/orbylis/agent/">
     <key name="default-agent" type="s">
       <default>"claude"</default>
       <summary>The coding agent that opens with the agent shortcut</summary>
-      <description>An agent from oculus-agent --list: claude, codex, agy, gemini, copilot, opencode, qwen or goose.</description>
+      <description>An agent from orbylis-agent --list: claude, codex, agy, gemini, copilot, opencode, qwen or goose.</description>
     </key>
     <key name="snapshot-before-auto" type="b">
       <default>true</default>
@@ -13,7 +13,7 @@
     </key>
     <key name="system-skills" type="b">
       <default>true</default>
-      <summary>Give coding agents the Oculus skills</summary>
+      <summary>Give coding agents the Orbylis skills</summary>
       <description>Instructions about this system, linked into each agent's skills folder. A skill of your own with the same name is used instead.</description>
     </key>
     <key name="models" type="a{ss}">

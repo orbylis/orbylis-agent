@@ -2,10 +2,10 @@
 Type=Application
 Name=AI Agent
 Comment=Open your coding agent in a terminal
-Exec=com.oculusdesktop.terminal -e oculus-agent
-Icon=oculus-agent-symbolic
-TryExec=oculus-agent
+Exec=org.orbylis.terminal -e orbylis-agent
+Icon=orbylis-agent-symbolic
+TryExec=orbylis-agent
 Terminal=false
 Categories=Development;
 Keywords=ai;agent;claude;codex;opencode;
-X-Oculus-RequiresAI=true
+X-Orbylis-RequiresAI=true

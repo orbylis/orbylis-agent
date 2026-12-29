@@ -1,4 +1,4 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 // A stand-in for the keyring on the sandbox's private bus. It holds the one entry Antigravity signs in with, so the rest
 // of the person's keyring is not there to be asked for. What the agent saves stays in the sandbox.

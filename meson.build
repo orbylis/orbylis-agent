@@ -1,5 +1,5 @@
 project(
-    'com.oculusdesktop.agent',
+    'org.orbylis.agent',
     'vala', 'c',
     version: '27.0'
 )
@@ -21,7 +21,7 @@ deps = [
 ]
 
 subdir('data')
-install_subdir('skills', install_dir: datadir / 'oculus')
+install_subdir('skills', install_dir: datadir / 'orbylis')
 subdir('src')
 subdir('tests')
 
@@ -93,7 +93,7 @@ tasks_test = executable(
     build_by_default: false
 )
 test('tasks', tasks_test, protocol: 'tap', timeout: 180,
-     env: ['TASKS_TEST_AGENT=' + meson.project_build_root() / 'src' / 'oculus-agent',
+     env: ['TASKS_TEST_AGENT=' + meson.project_build_root() / 'src' / 'orbylis-agent',
            'TASKS_TEST_SOURCE=' + meson.project_source_root()])
 
 models_test = executable(

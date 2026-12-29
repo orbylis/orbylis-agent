@@ -1,4 +1,4 @@
-using OculusAgent;
+using OrbylisAgent;
 
 // Which model an agent runs with: the saved choice, each agent's list, and the gate a task reaches this computer's
 // models through.
@@ -180,13 +180,13 @@ void test_gate () {
 
         // One request to a connection: a second one behind it goes nowhere
         upstream.request = "";
-        answer = ask (gate_path, post ("/v1/responses", "{}") + post ("/oculus/v1/providers", "{\"model\":\"openai:x\"}"));
+        answer = ask (gate_path, post ("/v1/responses", "{}") + post ("/orbylis/v1/providers", "{\"model\":\"openai:x\"}"));
         assert_false ("openai:x" in upstream.request);
         assert_false ("providers" in upstream.request);
 
         upstream.request = "";
         assert_true ("the-local-one" in ask (gate_path, "GET /v1/models HTTP/1.1\r\nHost: x\r\n\r\n"));
-        assert_true (ask (gate_path, "GET /oculus/v1/catalog HTTP/1.1\r\n\r\n").has_prefix ("HTTP/1.1 403"));
+        assert_true (ask (gate_path, "GET /orbylis/v1/catalog HTTP/1.1\r\n\r\n").has_prefix ("HTTP/1.1 403"));
         assert_true (ask (gate_path, post ("/v1/embeddings", "{}")).has_prefix ("HTTP/1.1 403"));
         assert_true (ask (gate_path, post ("/v1/messages", "[1]")).has_prefix ("HTTP/1.1 400"));
         assert_true (ask (gate_path, "POST /v1/messages HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n").has_prefix ("HTTP/1.1 411"));
@@ -203,7 +203,7 @@ void test_gate () {
 
 int main (string[] args) {
     Test.init (ref args);
-    Environment.set_variable ("OCULUS_AGENT_CATALOG", Environment.get_variable ("MODELS_TEST_CATALOG") ?? "data/agents.json", true);
+    Environment.set_variable ("ORBYLIS_AGENT_CATALOG", Environment.get_variable ("MODELS_TEST_CATALOG") ?? "data/agents.json", true);
     Test.add_func ("/models/choice", test_choice);
     Test.add_func ("/models/saved", test_saved);
     Test.add_func ("/models/claude", test_claude);

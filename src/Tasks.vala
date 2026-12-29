@@ -1,4 +1,4 @@
-namespace OculusAgent.Tasks {
+namespace OrbylisAgent.Tasks {
 
 // The service apps hand work to: a prompt and a folder go in, the agent's answer and the files it left in /out come
 // back. It knows nothing about what the folder holds or what the work is.
@@ -6,8 +6,8 @@ namespace OculusAgent.Tasks {
 // A sandboxed app reaches it over the session bus. The person is asked before an app's first task, and the agent works in
 // a sandbox on a layer over the folder, so the folder itself is never changed.
 
-public const string NAME = "com.oculusdesktop.AgentTasks";
-public const string OBJECT = "/com/oculusdesktop/AgentTasks";
+public const string NAME = "org.orbylis.AgentTasks";
+public const string OBJECT = "/org/orbylis/AgentTasks";
 const int RUNNING_AT_ONCE = 2;
 const int TASK_SECONDS = 1800;
 const int MOST_PROMPT = 200000;
@@ -29,7 +29,7 @@ public struct AgentInfo {
     public bool is_default;
 }
 
-[DBus (name = "com.oculusdesktop.AgentTasks.Error")]
+[DBus (name = "org.orbylis.AgentTasks.Error")]
 public errordomain TaskError {
     REFUSED,
     INVALID,
@@ -65,7 +65,7 @@ class Task {
     }
 }
 
-[DBus (name = "com.oculusdesktop.AgentTasks")]
+[DBus (name = "org.orbylis.AgentTasks")]
 public class Service : Object {
     public signal void changed (string id, string state, string message);
 
@@ -78,7 +78,7 @@ public class Service : Object {
 
     // The app a caller is, from its own sandbox (ADR 0016). Programs outside a sandbox can run the launcher themselves.
     async string caller (BusName sender) throws Error {
-        var override_id = Environment.get_variable ("OCULUS_AGENT_TASKS_CALLER");
+        var override_id = Environment.get_variable ("ORBYLIS_AGENT_TASKS_CALLER");
         if (override_id != null) return override_id;
         var reply = yield bus.call ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
             "GetConnectionUnixProcessID", new Variant ("(s)", sender), new VariantType ("(u)"), DBusCallFlags.NONE, -1);
@@ -237,7 +237,7 @@ public class Service : Object {
             start_waiting ();
             return;
         }
-        var program = Environment.get_variable ("OCULUS_AGENT_CONSENT") ?? "oculus-agent-consent";
+        var program = Environment.get_variable ("ORBYLIS_AGENT_CONSENT") ?? "orbylis-agent-consent";
         var status = -1;
         try {
             string[] question = {
@@ -306,13 +306,13 @@ public class Service : Object {
                 Ask.renew (agent, binary);
                 sign_in = Ask.read_sign_in (agent);
                 if (Ask.expires_within (sign_in, 60)) {
-                    throw new IOError.FAILED ("%s's sign-in has run out. Sign in again with: oculus-agent --login --agent %s".printf (agent.name, agent.id));
+                    throw new IOError.FAILED ("%s's sign-in has run out. Sign in again with: orbylis-agent --login --agent %s".printf (agent.name, agent.id));
                 }
             }
         }
 
-        var parent = Environment.get_variable ("OCULUS_AGENT_TASK_TMP") ?? "/var/tmp";
-        var job = DirUtils.mkdtemp (Path.build_filename (parent, "oculus-agent-task-XXXXXX"));
+        var parent = Environment.get_variable ("ORBYLIS_AGENT_TASK_TMP") ?? "/var/tmp";
+        var job = DirUtils.mkdtemp (Path.build_filename (parent, "orbylis-agent-task-XXXXXX"));
         if (job == null) throw new IOError.FAILED ("Could not make a folder for the task");
         AskProxy? proxy = null;
         LocalGate? gate = null;
@@ -467,14 +467,14 @@ public class Service : Object {
 
 // Removes what an earlier service left, for instance after a crash
 static void sweep () {
-    var parent = Environment.get_variable ("OCULUS_AGENT_TASK_TMP") ?? "/var/tmp";
+    var parent = Environment.get_variable ("ORBYLIS_AGENT_TASK_TMP") ?? "/var/tmp";
     try {
         var dir = Dir.open (parent);
         unowned string? name;
         while ((name = dir.read_name ()) != null) {
             var path = Path.build_filename (parent, name);
             Posix.Stat info = {};
-            if (name.has_prefix ("oculus-agent-task-") && Posix.lstat (path, out info) == 0 && info.st_uid == Posix.getuid ()) {
+            if (name.has_prefix ("orbylis-agent-task-") && Posix.lstat (path, out info) == 0 && info.st_uid == Posix.getuid ()) {
                 remove_tree (path);
             }
         }

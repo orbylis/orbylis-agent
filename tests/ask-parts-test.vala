@@ -1,7 +1,7 @@
 // The two stand-ins the --ask sandbox relies on, on their own: these need no sandbox, so they also run where the
 // ask test has to be skipped.
 
-using OculusAgent;
+using OrbylisAgent;
 
 private delegate bool Condition ();
 

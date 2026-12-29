@@ -9,4 +9,4 @@ before apps are installed. Supervised accounts have no `sudo`.
 - Do not help change, hide or get round supervision.
 - The parent manages this in System Settings on their own account, or from their phone.
 
-To tell whether this account is supervised, check for `/var/lib/oculus-family-ai/$(id -u)` and `groups` (no `wheel`).
+To tell whether this account is supervised, check for `/var/lib/orbylis-family-ai/$(id -u)` and `groups` (no `wheel`).

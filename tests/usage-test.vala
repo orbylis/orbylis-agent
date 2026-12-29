@@ -1,4 +1,4 @@
-using OculusAgent;
+using OrbylisAgent;
 
 // The usage limits, with every vendor stood in for: an HTTP server on this computer, and agents that answer as the
 // real ones do. Each check runs in a process of its own (Test.subprocess), where no GLib type is registered yet, as in
@@ -90,16 +90,16 @@ void make_home (string root, string catalog, string address) {
     Environment.unset_variable ("CODEX_ACCESS_TOKEN");
     Environment.unset_variable ("OPENCODE_API_KEY");
     Environment.unset_variable ("OPENCODE_GO_API_KEY");
-    Environment.set_variable ("OCULUS_AGENT_USAGE_BASE", address, true);
-    Environment.set_variable ("OCULUS_AGENT_CATALOG", catalog, true);
-    Environment.set_variable ("OCULUS_AGENT_CODEX_BINARY", Path.build_filename (root, "bin", "codex"), true);
-    Environment.set_variable ("OCULUS_AGENT_AGY_BINARY", Path.build_filename (root, "bin", "agy"), true);
+    Environment.set_variable ("ORBYLIS_AGENT_USAGE_BASE", address, true);
+    Environment.set_variable ("ORBYLIS_AGENT_CATALOG", catalog, true);
+    Environment.set_variable ("ORBYLIS_AGENT_CODEX_BINARY", Path.build_filename (root, "bin", "codex"), true);
+    Environment.set_variable ("ORBYLIS_AGENT_AGY_BINARY", Path.build_filename (root, "bin", "agy"), true);
     // Only asked whether they are there
     foreach (var name in new string[] { "CLAUDE", "COPILOT", "OPENCODE" }) {
-        Environment.set_variable ("OCULUS_AGENT_%s_BINARY".printf (name), "/usr/bin/true", true);
+        Environment.set_variable ("ORBYLIS_AGENT_%s_BINARY".printf (name), "/usr/bin/true", true);
     }
     foreach (var name in new string[] { "GEMINI", "QWEN", "GOOSE" }) {
-        Environment.set_variable ("OCULUS_AGENT_%s_BINARY".printf (name), "", true);
+        Environment.set_variable ("ORBYLIS_AGENT_%s_BINARY".printf (name), "", true);
     }
 }
 
@@ -131,7 +131,7 @@ void test_every_agent () {
 // Checks asked at once must never wait on each other. They deadlocked about one start in two when each had a thread.
 void test_never_hangs () {
     if (Test.subprocess ()) {
-        FileUtils.unlink (Path.build_filename (Environment.get_variable ("XDG_CACHE_HOME"), "oculus-agent", "usage.json"));
+        FileUtils.unlink (Path.build_filename (Environment.get_variable ("XDG_CACHE_HOME"), "orbylis-agent", "usage.json"));
         assert_cmpstr (summary (Usage.collect ()), CompareOperator.EQ, ALL);
         return;
     }
@@ -166,7 +166,7 @@ void set_up (void* fixture) {
     }
     vendors = new Vendors ();
     try {
-        root = DirUtils.make_tmp ("oculus-agent-usage-XXXXXX");
+        root = DirUtils.make_tmp ("orbylis-agent-usage-XXXXXX");
     } catch (FileError e) {
         error (e.message);
     }

@@ -1,4 +1,4 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 // How an agent is pointed at the models on this computer, for one session. Nothing here touches the agent's own
 // configuration: it is environment variables, command-line flags, or a temporary config file named by an
@@ -92,11 +92,11 @@ public class Agent : Object {
     }
 
     public string install_hint {
-        owned get { return "Install it with: oculus-agent --install --agent %s".printf (id); }
+        owned get { return "Install it with: orbylis-agent --install --agent %s".printf (id); }
     }
 
     public string? find () {
-        var override_path = Environment.get_variable ("OCULUS_AGENT_" + id.up () + "_BINARY");
+        var override_path = Environment.get_variable ("ORBYLIS_AGENT_" + id.up () + "_BINARY");
         if (override_path != null && override_path != "") return override_path;
         return Provision.which (binary);
     }
@@ -119,13 +119,13 @@ public class Agent : Object {
 // The agents the launcher knows, from agents.json. Adding an agent is a change to that file.
 public class Catalog : Object {
     public static string path () {
-        var override_path = Environment.get_variable ("OCULUS_AGENT_CATALOG");
+        var override_path = Environment.get_variable ("ORBYLIS_AGENT_CATALOG");
         if (override_path != null && override_path != "") return override_path;
         foreach (var dir in Environment.get_system_data_dirs ()) {
-            var candidate = Path.build_filename (dir, "oculus-agent", "agents.json");
+            var candidate = Path.build_filename (dir, "orbylis-agent", "agents.json");
             if (FileUtils.test (candidate, FileTest.EXISTS)) return candidate;
         }
-        return "/usr/share/oculus-agent/agents.json";
+        return "/usr/share/orbylis-agent/agents.json";
     }
 
     static string[] strings (Json.Object o, string member) {

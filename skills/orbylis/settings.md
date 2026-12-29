@@ -3,7 +3,7 @@
 Most desktop settings are GSettings. Always `get` before `set`, and `reset` returns a key to the system default.
 
 ```sh
-gsettings list-schemas | grep -E '^(io\.elementary|com\.oculusdesktop|org\.gnome\.desktop)'
+gsettings list-schemas | grep -E '^(io\.elementary|com\.orbylis|org\.gnome\.desktop)'
 gsettings list-recursively <schema>
 gsettings range <schema> <key>          # allowed values
 gsettings describe <schema> <key>
@@ -14,9 +14,9 @@ gsettings reset <schema> <key>
 
 | About | Schema |
 |---|---|
-| Panel | `io.elementary.desktop.wingpanel` |
-| Dock | `io.elementary.dock` (`launchers`, `icon-size`, `autohide-mode`) |
-| Window manager shortcuts | `org.gnome.desktop.wm.keybindings`, `io.elementary.desktop.wm.keybindings`, `org.gnome.mutter.keybindings` |
+| Panel | `org.orbylis.desktop.wingpanel` |
+| Dock | `org.orbylis.dock` (`launchers`, `icon-size`, `autohide-mode`) |
+| Window manager shortcuts | `org.gnome.desktop.wm.keybindings`, `org.orbylis.desktop.wm.keybindings`, `org.gnome.mutter.keybindings` |
 | Night light | `org.gnome.settings-daemon.plugins.color` |
 | Power | `org.gnome.settings-daemon.plugins.power` |
 | Keyboard layouts and options | `org.gnome.desktop.input-sources` |

@@ -1,7 +1,7 @@
 // A stand-in for the Strata app on a private bus, on a thread and a connection of its own: the launcher calls it
 // synchronously, so it cannot answer from the test's own main loop
 
-[DBus (name = "com.oculusdesktop.strata.Snapshots")]
+[DBus (name = "org.orbylis.strata.Snapshots")]
 public class FakeSnapshots : Object {
     [DBus (visible = false)]
     public AsyncQueue<string> calls = new AsyncQueue<string> ();
@@ -35,7 +35,7 @@ public class FakeSnapshots : Object {
 }
 
 public class FakeStrata {
-    public const string NAME = "com.oculusdesktop.strata";
+    public const string NAME = "org.orbylis.strata";
     public FakeSnapshots methods = new FakeSnapshots ();
     private MainContext context = new MainContext ();
     private MainLoop loop;
@@ -51,7 +51,7 @@ public class FakeStrata {
             try {
                 bus = new DBusConnection.for_address_sync (address,
                     DBusConnectionFlags.AUTHENTICATION_CLIENT | DBusConnectionFlags.MESSAGE_BUS_CONNECTION);
-                bus.register_object ("/com/oculusdesktop/strata/Snapshots", methods);
+                bus.register_object ("/org/orbylis/strata/Snapshots", methods);
                 ready.push ("ready");
                 loop.run ();
                 bus.close_sync ();
@@ -126,7 +126,7 @@ public class Sandbox {
 
     public Sandbox () {
         try {
-            root = DirUtils.make_tmp ("oculus-agent-test-XXXXXX");
+            root = DirUtils.make_tmp ("orbylis-agent-test-XXXXXX");
         } catch (FileError e) {
             error (e.message);
         }
@@ -136,7 +136,7 @@ public class Sandbox {
         DirUtils.create (services, 0700);
         // Before anything asks GLib where home is
         Environment.set_variable ("HOME", home, true);
-        Environment.unset_variable ("OCULUS_AGENT_STRATA_NAME");
+        Environment.unset_variable ("ORBYLIS_AGENT_STRATA_NAME");
         bus.add_service_dir (services);
         bus.up ();
         try {
@@ -152,7 +152,7 @@ public class Sandbox {
     // stay for the life of the program, as GLib remembers where home is
     public void reset () {
         strata.reset ();
-        Environment.unset_variable ("OCULUS_AGENT_STRATA_NAME");
+        Environment.unset_variable ("ORBYLIS_AGENT_STRATA_NAME");
         remove_contents (home);
         remove_contents (services);
     }

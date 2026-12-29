@@ -1,4 +1,4 @@
-namespace OculusAgent.Tasks {
+namespace OrbylisAgent.Tasks {
 
 // Where a task's agent runs. It is the sandbox of --ask with two differences: the folder an app handed over is at /work,
 // read-only under a private writable layer, and a task that may run commands has the internet, so that builds can
@@ -12,13 +12,13 @@ public class Tools : Object {
     public string[] caches = {};
 
     public static string file () {
-        var override_path = Environment.get_variable ("OCULUS_AGENT_TASK_TOOLS");
+        var override_path = Environment.get_variable ("ORBYLIS_AGENT_TASK_TOOLS");
         if (override_path != null && override_path != "") return override_path;
         foreach (var dir in Environment.get_system_data_dirs ()) {
-            var candidate = Path.build_filename (dir, "oculus-agent", "task-tools.json");
+            var candidate = Path.build_filename (dir, "orbylis-agent", "task-tools.json");
             if (FileUtils.test (candidate, FileTest.EXISTS)) return candidate;
         }
-        return "/usr/share/oculus-agent/task-tools.json";
+        return "/usr/share/orbylis-agent/task-tools.json";
     }
 
     public static Tools load () {
@@ -163,7 +163,7 @@ public static string[] sandbox_argv (string binary, string self, string job, str
 // The sandbox in a network of its own that reaches the internet, but not this computer: pasta carries the traffic, with
 // nothing forwarded either way, and the firewall goes up before anything runs
 public static string[] networked (string rules, string[] sandbox) {
-    var pasta = Environment.get_variable ("OCULUS_AGENT_PASTA") ?? "pasta";
+    var pasta = Environment.get_variable ("ORBYLIS_AGENT_PASTA") ?? "pasta";
     string[] argv = {
         pasta, "--config-net", "--no-map-gw", "-t", "none", "-u", "none", "-T", "none", "-U", "none",
         "--dns-forward", DNS, "--quiet", "--",
@@ -177,7 +177,7 @@ public static string[] networked (string rules, string[] sandbox) {
 // children along when it is stopped. The service starts it in a process group of its own.
 public static string[] supervised_by_group (string[] command) {
     string[] argv = {
-        "sh", "-c", "trap 'kill -s KILL 0' TERM INT HUP; exec 3<&0; \"$@\" <&3 3<&- & exec 3<&-; wait $!", "oculus-agent-task"
+        "sh", "-c", "trap 'kill -s KILL 0' TERM INT HUP; exec 3<&0; \"$@\" <&3 3<&- & exec 3<&-; wait $!", "orbylis-agent-task"
     };
     foreach (unowned var a in command) argv += a;
     return argv;
@@ -185,7 +185,7 @@ public static string[] supervised_by_group (string[] command) {
 
 // Memory and process limits, in a scope of the person's own systemd
 public static string[] limited (string[] command) {
-    var scope = Environment.get_variable ("OCULUS_AGENT_SCOPE") ?? "systemd-run";
+    var scope = Environment.get_variable ("ORBYLIS_AGENT_SCOPE") ?? "systemd-run";
     if (scope == "") return command;
     string[] argv = {
         scope, "--user", "--scope", "--quiet", "--collect", "-p", "MemoryMax=50%", "-p", "MemorySwapMax=0",

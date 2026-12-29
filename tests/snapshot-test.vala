@@ -1,4 +1,4 @@
-using OculusAgent;
+using OrbylisAgent;
 
 Sandbox sandbox;
 
@@ -32,11 +32,11 @@ void test_available_when_running () {
 
 // Installed while the launcher waits: the bus has to be asked to look again
 void test_available_when_activatable () {
-    Environment.set_variable ("OCULUS_AGENT_STRATA_NAME", "test.Activatable", true);
+    Environment.set_variable ("ORBYLIS_AGENT_STRATA_NAME", "test.Activatable", true);
     assert_false (available ());
     add_activatable ("test.Activatable");
     assert_true (available ());
-    Environment.unset_variable ("OCULUS_AGENT_STRATA_NAME");
+    Environment.unset_variable ("ORBYLIS_AGENT_STRATA_NAME");
 }
 
 void test_take () {

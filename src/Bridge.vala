@@ -1,4 +1,4 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 // Most agents want an http address, and the model service is on a private socket. For the length of a session this
 // listens on a loopback port and passes everything through to the socket. It is not reachable from other computers,

@@ -1,9 +1,9 @@
-Name:           oculus-agent
+Name:           orbylis-agent
 Version:        27.0
 Release:        %autorelease -b 15
 Summary:        Start coding agents with a Strata snapshot and the local model
 License:        GPL-3.0-or-later
-URL:            https://github.com/oculus-desktop/oculus-agent
+URL:            https://github.com/orbylis/orbylis-agent
 # This spec lives in the source repository; the archive is "git archive" of the released commit
 Source0:        %{name}-%{version}.tar.gz
 
@@ -29,7 +29,7 @@ BuildRequires:  bubblewrap
 BuildRequires:  python3
 BuildRequires:  bash
 BuildRequires:  dbus-daemon
-Requires:       oculus-models
+Requires:       orbylis-models
 # --ask shuts the agent in a sandbox, with a private bus for Antigravity's keyring
 Requires:       bubblewrap
 Requires:       dbus-daemon
@@ -39,7 +39,7 @@ Requires:       nftables
 Requires:       iproute
 
 %description
-oculus-agent starts a coding agent (Claude Code, Codex, Antigravity, Gemini
+orbylis-agent starts a coding agent (Claude Code, Codex, Antigravity, Gemini
 CLI, GitHub Copilot, OpenCode, Qwen Code or Goose) in a terminal, offers to
 install and sign in to it with mise, with the local model service set up when
 asked and a Strata snapshot taken first, and can undo a session with --undo.
@@ -62,14 +62,14 @@ run when AI is turned off.
 %files
 %license LICENSE
 %doc README.md
-%{_bindir}/oculus-agent
-%{_bindir}/oculus-agent-consent
-%{_datadir}/dbus-1/services/com.oculusdesktop.AgentTasks.service
-%{_datadir}/oculus-agent/task-tools.json
-%{_datadir}/applications/com.oculusdesktop.agent*.desktop
-%{_datadir}/glib-2.0/schemas/com.oculusdesktop.agent.gschema.xml
-%{_datadir}/oculus-agent/agents.json
-%{_datadir}/oculus/skills/
+%{_bindir}/orbylis-agent
+%{_bindir}/orbylis-agent-consent
+%{_datadir}/dbus-1/services/org.orbylis.AgentTasks.service
+%{_datadir}/orbylis-agent/task-tools.json
+%{_datadir}/applications/org.orbylis.agent*.desktop
+%{_datadir}/glib-2.0/schemas/org.orbylis.agent.gschema.xml
+%{_datadir}/orbylis-agent/agents.json
+%{_datadir}/orbylis/skills/
 
 %changelog
 %autochangelog

@@ -1,4 +1,4 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 // The person a session without asking is for: what is said to them and asked of them. Tests stand in for them.
 public class SnapshotPerson : Object {
@@ -32,7 +32,7 @@ public class SnapshotGate : Object {
         REFUSE
     }
 
-    public const string STRATA_PAGE = "appstream://com.oculusdesktop.strata";
+    public const string STRATA_PAGE = "appstream://org.orbylis.strata";
 
     private SnapshotPerson person;
     private string agent_name;

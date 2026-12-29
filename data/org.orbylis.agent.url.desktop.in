@@ -2,9 +2,9 @@
 Type=Application
 Name=AI Agent Requests
 Comment=Opens a coding agent for a request from an app
-Exec=oculus-agent --open-url %u
-TryExec=oculus-agent
+Exec=orbylis-agent --open-url %u
+TryExec=orbylis-agent
 NoDisplay=true
 Terminal=false
-MimeType=x-scheme-handler/oculus-agent;
-X-Oculus-RequiresAI=true
+MimeType=x-scheme-handler/orbylis-agent;
+X-Orbylis-RequiresAI=true

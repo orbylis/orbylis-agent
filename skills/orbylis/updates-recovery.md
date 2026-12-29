@@ -6,7 +6,7 @@ never restarts the computer on its own. The previous image is kept.
 ## Looking
 
 ```sh
-cat /run/oculus/bootc-status.json      # booted, staged and rollback images; needs no password
+cat /run/orbylis/bootc-status.json      # booted, staged and rollback images; needs no password
 sudo bootc status
 ```
 
@@ -31,8 +31,8 @@ journalctl --user -b --no-pager | tail -100
 systemctl --failed
 systemctl --user --failed
 flatpak run <app-id>                    # read the app's own messages
-oculus-dev doctor                       # developer tools
+orbylis-dev doctor                       # developer tools
 ```
 
 Something that broke after an update: compare the booted and rollback versions in the status file. Rolling back is safe
-to suggest. Then offer the `oculus-report` skill: a fault in anything Oculus ships is for Oculus to fix.
+to suggest. Then offer the `orbylis-report` skill: a fault in anything Orbylis ships is for Orbylis to fix.

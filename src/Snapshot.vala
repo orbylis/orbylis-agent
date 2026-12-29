@@ -1,15 +1,15 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 // Strata takes the snapshot, so a session that ran without asking can be undone. The first one asks for the
 // password, as any snapshot does. Strata's service answers only Strata, so the calls go to the app, which passes
 // them on (it is started for them).
 public class Snapshot {
-    const string NAME = "com.oculusdesktop.strata";
-    const string PATH = "/com/oculusdesktop/strata/Snapshots";
-    const string IFACE = "com.oculusdesktop.strata.Snapshots";
+    const string NAME = "org.orbylis.strata";
+    const string PATH = "/org/orbylis/strata/Snapshots";
+    const string IFACE = "org.orbylis.strata.Snapshots";
 
     static string bus_name () {
-        return Environment.get_variable ("OCULUS_AGENT_STRATA_NAME") ?? NAME;
+        return Environment.get_variable ("ORBYLIS_AGENT_STRATA_NAME") ?? NAME;
     }
 
     // Whether Strata can be asked: it is running, or the bus can start it
@@ -104,7 +104,7 @@ public class Snapshot {
     // One record per session that ran without asking, so two sessions that start together (and so can share a snapshot)
     // each keep their own, and "--undo" needs no arguments: it takes the newest. The name sorts by start time.
     static string records_dir () {
-        return Path.build_filename (Environment.get_user_state_dir (), "oculus-agent", "sessions");
+        return Path.build_filename (Environment.get_user_state_dir (), "orbylis-agent", "sessions");
     }
 
     // Returns the record, to hand to forget () once undone

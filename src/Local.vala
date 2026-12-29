@@ -1,4 +1,4 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
 // What an agent is given to use the models on this computer for one session: environment, flags, and sometimes a
 // temporary config file. The agent's own settings and sign-in are not touched, so it goes back to its own models the
@@ -21,7 +21,7 @@ public class LocalSession : Object {
         s.args = arguments (agent, base_url, model);
         s.env = environment (agent, base_url, model);
         if (agent.local.isolate_env != null) {
-            var dir = Path.build_filename (Environment.get_user_state_dir (), "oculus-agent", "%s-local".printf (agent.id));
+            var dir = Path.build_filename (Environment.get_user_state_dir (), "orbylis-agent", "%s-local".printf (agent.id));
             DirUtils.create_with_parents (dir, 0700);
             var from = agent.local.isolate_from.replace ("~", Environment.get_home_dir ());
             foreach (var name in agent.local.isolate_link) {
@@ -83,14 +83,14 @@ public class LocalSession : Object {
 // Asks the model service, over its private socket, which models are installed.
 public class Models : Object {
     public static string socket_path () {
-        return Path.build_filename (Environment.get_variable ("XDG_RUNTIME_DIR") ?? "", "oculus-models", "api.sock");
+        return Path.build_filename (Environment.get_variable ("XDG_RUNTIME_DIR") ?? "", "orbylis-models", "api.sock");
     }
 
     // Starting the service creates the socket
     public static void wake () throws Error {
         if (FileUtils.test (socket_path (), FileTest.EXISTS)) return;
-        Bus.get_sync (BusType.SESSION).call_sync ("com.oculusdesktop.Models1", "/com/oculusdesktop/Models1",
-            "com.oculusdesktop.Models1", "ListInstalled", null, null, DBusCallFlags.NONE, 10000);
+        Bus.get_sync (BusType.SESSION).call_sync ("org.orbylis.Models1", "/org/orbylis/Models1",
+            "org.orbylis.Models1", "ListInstalled", null, null, DBusCallFlags.NONE, 10000);
     }
 
     static string get_text (string path) throws Error {
@@ -122,7 +122,7 @@ public class Models : Object {
             installed.add (n.get_object ().get_string_member ("id"));
         });
         ModelOption[] found = {};
-        parse (get_text ("/oculus/v1/catalog")).get_array_member ("models").foreach_element ((a, i, n) => {
+        parse (get_text ("/orbylis/v1/catalog")).get_array_member ("models").foreach_element ((a, i, n) => {
             var m = n.get_object ();
             var id = m.get_string_member ("id");
             var kind = m.get_string_member ("kind");
@@ -146,7 +146,7 @@ public class Models : Object {
         }
         // A model made for coding first, then any chat model that can call tools, each the first the catalog lists
         string? coding = null, chat = null;
-        parse (get_text ("/oculus/v1/catalog")).get_array_member ("models").foreach_element ((a, i, n) => {
+        parse (get_text ("/orbylis/v1/catalog")).get_array_member ("models").foreach_element ((a, i, n) => {
             var m = n.get_object ();
             var id = m.get_string_member ("id");
             var kind = m.get_string_member ("kind");

@@ -1,4 +1,4 @@
-using OculusAgent;
+using OrbylisAgent;
 
 static string? opt_agent = null;
 static bool opt_auto = false;
@@ -35,7 +35,7 @@ const OptionEntry[] OPTIONS = {
     { "auto", 0, 0, OptionArg.NONE, ref opt_auto, "Run without asking for approval, after taking a snapshot", null },
     { "no-snapshot", 0, 0, OptionArg.NONE, ref opt_no_snapshot, "With --auto, skip the snapshot (nothing to go back to)", null },
     { "local", 0, 0, OptionArg.NONE, ref opt_local, "Point the agent at the models on this computer", null },
-    { "url", 0, 0, OptionArg.STRING, ref opt_url, "Open a request from an app: oculus-agent://cabinet?dir=... (a ~/Cabinet folder) or oculus-agent://ask?dir=... (a checkout, after asking you)", "URL" },
+    { "url", 0, 0, OptionArg.STRING, ref opt_url, "Open a request from an app: orbylis-agent://cabinet?dir=... (a ~/Cabinet folder) or orbylis-agent://ask?dir=... (a checkout, after asking you)", "URL" },
     { "request", 0, 0, OptionArg.FILENAME, ref opt_request, "Used by --open-url: take the link kept in this file", "FILE" },
     { "tasks-service", 0, 0, OptionArg.NONE, ref opt_tasks_service, "Run the service apps hand tasks to (started by D-Bus)", null },
     { "open-url", 0, 0, OptionArg.STRING, ref opt_open_url, "Open such a request in a new terminal (what the link handler runs)", "URL" },
@@ -52,7 +52,7 @@ const OptionEntry[] OPTIONS = {
     { "ask", 0, 0, OptionArg.NONE, ref opt_ask, "Read {\"system\",\"prompt\"} from standard input and print one answer. The agent gets no tools and is shut in a sandbox", null },
     { "ask-info", 0, 0, OptionArg.NONE, ref opt_ask_info, "Say as JSON whether the agent can be used with --ask, and who it sends the text to", null },
     { "offer", 0, 0, OptionArg.NONE, ref opt_offer, "For a shell that did not find the agent's command: offer to install it and sign in (silent when AI is off)", null },
-    { "sync-skills", 0, 0, OptionArg.NONE, ref opt_sync_skills, "Give this account's coding agents the current Oculus skills, or take them away if they are not wanted", null },
+    { "sync-skills", 0, 0, OptionArg.NONE, ref opt_sync_skills, "Give this account's coding agents the current Orbylis skills, or take them away if they are not wanted", null },
     { "path", 0, 0, OptionArg.NONE, ref opt_path, "Print where the agent's program is, or exit 1", null },
     { "yes", 0, 0, OptionArg.NONE, ref opt_yes, "Answer yes to the install and sign-in questions", null },
     { "cloud", 0, 0, OptionArg.NONE, ref opt_cloud, "Use the agent's own models even when the setting points agents at this computer", null },
@@ -64,20 +64,20 @@ const OptionEntry[] OPTIONS = {
 
 GLib.Settings? open_settings () {
     var source = SettingsSchemaSource.get_default ();
-    if (source == null || source.lookup ("com.oculusdesktop.agent", true) == null) return null;
-    return new GLib.Settings ("com.oculusdesktop.agent");
+    if (source == null || source.lookup ("org.orbylis.agent", true) == null) return null;
+    return new GLib.Settings ("org.orbylis.agent");
 }
 
-// The global per-user AI switch (AI Settings). A missing schema counts as on; OCULUS_AGENT_AI_ENABLED=0/1 overrides it for tests.
+// The global per-user AI switch (AI Settings). A missing schema counts as on; ORBYLIS_AGENT_AI_ENABLED=0/1 overrides it for tests.
 internal bool ai_enabled () {
-    var override = Environment.get_variable ("OCULUS_AGENT_AI_ENABLED");
+    var override = Environment.get_variable ("ORBYLIS_AGENT_AI_ENABLED");
     if (override != null) return override != "0";
     var source = SettingsSchemaSource.get_default ();
-    if (source == null || source.lookup ("com.oculusdesktop.ai", true) == null) return true;
-    return new GLib.Settings ("com.oculusdesktop.ai").get_boolean ("enabled");
+    if (source == null || source.lookup ("org.orbylis.ai", true) == null) return true;
+    return new GLib.Settings ("org.orbylis.ai").get_boolean ("enabled");
 }
 
-// Whether this account's agents are given the Oculus skills
+// Whether this account's agents are given the Orbylis skills
 bool skills_wanted (GLib.Settings? settings) {
     return ai_enabled () && Provision.parent_permits ("agents") && (settings == null || settings.get_boolean ("system-skills"));
 }
@@ -92,13 +92,13 @@ int ensure_ready (Agent agent) {
             return 127;
         }
         if (!Provision.install (agent)) {
-            stderr.printf ("%s could not be installed. Run oculus-agent --install --agent %s to try again.\n", agent.name, agent.id);
+            stderr.printf ("%s could not be installed. Run orbylis-agent --install --agent %s to try again.\n", agent.name, agent.id);
             return 127;
         }
     }
     if (agent.login_kind == "command" && Provision.state (agent) == State.NOT_SIGNED_IN) {
         if (!Provision.ask ("%s is not signed in. Sign in now?".printf (agent.name), true, opt_yes)) {
-            stderr.printf ("Sign in with: oculus-agent --login --agent %s\n", agent.id);
+            stderr.printf ("Sign in with: orbylis-agent --login --agent %s\n", agent.id);
             return 1;
         }
         if (!Provision.login (agent, opt_device) || Provision.state (agent) == State.NOT_SIGNED_IN) {
@@ -188,7 +188,7 @@ int main (string[] args) {
     }
 
     if (opt_open_url != null) {
-        var terminal = Environment.get_variable ("OCULUS_AGENT_TERMINAL") ?? "com.oculusdesktop.terminal";
+        var terminal = Environment.get_variable ("ORBYLIS_AGENT_TERMINAL") ?? "org.orbylis.terminal";
         string[]? command = null;
         if (Request.is_ask (opt_open_url)) {
             if (Request.from_url (opt_open_url) != null) {
@@ -226,7 +226,7 @@ int main (string[] args) {
         if (!opt_undo_home && Snapshot.inside_home (dir) == "") {
             // Everything in the home is "the session's folder", including what the person did there themselves
             stderr.printf ("That session started in your home folder, so undoing it would put back everything in it, including your own work since.\n");
-            stderr.printf ("If that is what you want, run: oculus-agent --undo --undo-home\n");
+            stderr.printf ("If that is what you want, run: orbylis-agent --undo --undo-home\n");
             return 1;
         }
         try {
@@ -296,7 +296,7 @@ int main (string[] args) {
     var agent = Agent.lookup (id);
     if (agent == null) {
         if (opt_offer || opt_path) return 127;
-        stderr.printf ("Unknown agent '%s'. See oculus-agent --list.\n", id);
+        stderr.printf ("Unknown agent '%s'. See orbylis-agent --list.\n", id);
         return 2;
     }
     if (opt_models) {
@@ -412,7 +412,7 @@ int main (string[] args) {
     if (opt_model != null) {
         choice = Choice.parse (opt_model);
         if (choice == null) {
-            stderr.printf ("Not a model: %s. See oculus-agent --models.\n", opt_model);
+            stderr.printf ("Not a model: %s. See orbylis-agent --models.\n", opt_model);
             return 2;
         }
         asked_local = choice.kind == Choice.Kind.LOCAL;
@@ -500,7 +500,7 @@ int main (string[] args) {
     if (bridge != null) bridge.stop ();
     if (local != null) local.cleanup ();
     if (snapshot != null) {
-        stderr.printf ("This session ran without asking. To undo it: oculus-agent --undo (add --undo-home for the whole home folder), or restore from snapshot %s in Strata.\n", snapshot);
+        stderr.printf ("This session ran without asking. To undo it: orbylis-agent --undo (add --undo-home for the whole home folder), or restore from snapshot %s in Strata.\n", snapshot);
     }
     return status;
 }

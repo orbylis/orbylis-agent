@@ -1,6 +1,6 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
-// The skills Oculus gives coding agents: what they need to know to work on this system. The system's copies are under
+// The skills Orbylis gives coding agents: what they need to know to work on this system. The system's copies are under
 // /usr, which a sandboxed agent app and a toolbox do not see, so they are copied into the home folder and linked from
 // each agent's skills folder. A skill the person put there under the same name always wins.
 public class Skills : Object {
@@ -10,11 +10,11 @@ public class Skills : Object {
     const string[] OWN = { ".qwen/skills", ".config/goose/skills", ".gemini/config/skills" };
 
     static string source_dir () {
-        return Environment.get_variable ("OCULUS_AGENT_SKILLS_DIR") ?? "/usr/share/oculus/skills";
+        return Environment.get_variable ("ORBYLIS_AGENT_SKILLS_DIR") ?? "/usr/share/orbylis/skills";
     }
 
     static string store_dir () {
-        return Path.build_filename (Environment.get_user_data_dir (), "oculus", "skills");
+        return Path.build_filename (Environment.get_user_data_dir (), "orbylis", "skills");
     }
 
     // Brings the account up to date. When the skills are not wanted (AI off, turned off in settings, or a parent has not
@@ -40,7 +40,7 @@ public class Skills : Object {
             }
         } catch (Error e) {
             // An agent without them still runs
-            stderr.printf ("Could not set up the Oculus agent skills: %s\n", e.message);
+            stderr.printf ("Could not set up the Orbylis agent skills: %s\n", e.message);
         }
     }
 

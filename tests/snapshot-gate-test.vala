@@ -1,4 +1,4 @@
-using OculusAgent;
+using OrbylisAgent;
 
 Sandbox sandbox;
 
@@ -116,7 +116,7 @@ void test_offer_installed () {
     both ((from_app) => {
         var person = new Person () { does = "install" };
         assert_snapshot (person, from_app);
-        assert_cmpstr (person.opened, CompareOperator.EQ, "appstream://com.oculusdesktop.strata");
+        assert_cmpstr (person.opened, CompareOperator.EQ, "appstream://org.orbylis.strata");
         assert_cmpint (person.waits, CompareOperator.EQ, 1);
     });
 }

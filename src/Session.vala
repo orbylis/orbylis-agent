@@ -1,11 +1,11 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
-// A record of a running session in $XDG_RUNTIME_DIR/oculus-agent, for the panel tray to list.
+// A record of a running session in $XDG_RUNTIME_DIR/orbylis-agent, for the panel tray to list.
 public class Session {
     string path;
 
     public static string directory () {
-        return Path.build_filename (Environment.get_variable ("XDG_RUNTIME_DIR") ?? Environment.get_tmp_dir (), "oculus-agent");
+        return Path.build_filename (Environment.get_variable ("XDG_RUNTIME_DIR") ?? Environment.get_tmp_dir (), "orbylis-agent");
     }
 
     public Session (Agent agent, string pid, bool auto, string? snapshot, string cwd, string? title = null) {

@@ -1,10 +1,10 @@
-namespace OculusAgent {
+namespace OrbylisAgent {
 
-// The Cabinet app asks for an agent in a game's folder with a link: oculus-agent://cabinet?dir=<folder>. Only folders
+// The Cabinet app asks for an agent in a game's folder with a link: orbylis-agent://cabinet?dir=<folder>. Only folders
 // directly inside ~/Cabinet are accepted, so a link cannot point the agent (which runs without asking) at anything else.
 public class Cabinet : Object {
     public static string root () {
-        var override_dir = Environment.get_variable ("OCULUS_AGENT_CABINET_DIR");
+        var override_dir = Environment.get_variable ("ORBYLIS_AGENT_CABINET_DIR");
         return (override_dir != null && override_dir != "") ? override_dir : Path.build_filename (Environment.get_home_dir (), "Cabinet");
     }
 
@@ -14,8 +14,8 @@ public class Cabinet : Object {
     public static string[]? terminal_argv (string terminal, string url) {
         var dir = folder_from_url (url);
         if (dir == null) return null;
-        var canonical = "oculus-agent://cabinet?dir=%s".printf (Uri.escape_string (dir, null, false));
-        return { terminal, "-e", "oculus-agent --url %s".printf (Shell.quote (canonical)) };
+        var canonical = "orbylis-agent://cabinet?dir=%s".printf (Uri.escape_string (dir, null, false));
+        return { terminal, "-e", "orbylis-agent --url %s".printf (Shell.quote (canonical)) };
     }
 
     public static string? folder_from_url (string url) {
@@ -25,7 +25,7 @@ public class Cabinet : Object {
         } catch (Error e) {
             return null;
         }
-        if (uri.get_scheme () != "oculus-agent" || uri.get_host () != "cabinet" || uri.get_query () == null) return null;
+        if (uri.get_scheme () != "orbylis-agent" || uri.get_host () != "cabinet" || uri.get_query () == null) return null;
         HashTable<string, string> params;
         try {
             params = Uri.parse_params (uri.get_query (), -1, "&", UriParamsFlags.NONE);
