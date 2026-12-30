@@ -29,6 +29,6 @@ executable(
 executable(
     'orbylis-agent-consent',
     'Consent.vala',
-    dependencies: [dependency('gtk4'), dependency('granite-7')],
+    dependencies: [dependency('gtk4'), dependency('granite-9')],
     install: true
 )
