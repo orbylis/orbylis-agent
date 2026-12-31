@@ -14,6 +14,7 @@ executable(
     'SnapshotGate.vala',
     'Spawn.vala',
     'Ask.vala',
+    'Chat.vala',
     'AskProxy.vala',
     'AskKeyring.vala',
     'Usage.vala',

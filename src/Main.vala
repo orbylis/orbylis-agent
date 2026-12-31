@@ -20,6 +20,8 @@ static bool opt_undo = false;
 static bool opt_undo_home = false;
 static bool opt_ask = false;
 static bool opt_ask_info = false;
+static bool opt_chat = false;
+static bool opt_chat_info = false;
 static bool opt_sync_skills = false;
 static string? opt_url = null;
 static string? opt_request = null;
@@ -51,6 +53,8 @@ const OptionEntry[] OPTIONS = {
     { "status", 0, 0, OptionArg.NONE, ref opt_status, "Say whether the agent is installed and signed in", null },
     { "ask", 0, 0, OptionArg.NONE, ref opt_ask, "Read {\"system\",\"prompt\"} from standard input and print one answer. The agent gets no tools and is shut in a sandbox", null },
     { "ask-info", 0, 0, OptionArg.NONE, ref opt_ask_info, "Say as JSON whether the agent can be used with --ask, and who it sends the text to", null },
+    { "chat", 0, 0, OptionArg.NONE, ref opt_chat, "One turn of a conversation for a program: reads JSON from standard input; the agent has only the tools that program serves", null },
+    { "chat-info", 0, 0, OptionArg.NONE, ref opt_chat_info, "Say as JSON whether the agent can be used with --chat, and who it sends the text to", null },
     { "offer", 0, 0, OptionArg.NONE, ref opt_offer, "For a shell that did not find the agent's command: offer to install it and sign in (silent when AI is off)", null },
     { "sync-skills", 0, 0, OptionArg.NONE, ref opt_sync_skills, "Give this account's coding agents the current Orbylis skills, or take them away if they are not wanted", null },
     { "path", 0, 0, OptionArg.NONE, ref opt_path, "Print where the agent's program is, or exit 1", null },
@@ -260,6 +264,7 @@ int main (string[] args) {
                 list.set_member_name ("state").add_string_value (state.to_string ());
                 list.set_member_name ("login").add_string_value (a.login_kind);
                 list.set_member_name ("auto").add_boolean_value (a.can_run_without_asking);
+                list.set_member_name ("chat").add_boolean_value (a.chat != null);
                 list.set_member_name ("local").add_string_value (a.local.supported ? (a.local.verified ? "yes" : "untested") : "no");
                 if (a.local.note != null) list.set_member_name ("local_note").add_string_value (a.local.note);
                 list.end_object ();
@@ -294,6 +299,14 @@ int main (string[] args) {
     if (opt_ask_info) return Ask.info (id);
     if (opt_ask) return Ask.run (id);
     var agent = Agent.lookup (id);
+    if (opt_chat || opt_chat_info) {
+        var chosen = opt_model != null ? Choice.parse (opt_model) : agent != null ? Choice.saved (settings, agent) : new Choice ();
+        if (chosen == null) {
+            stderr.printf ("Not a model: %s. See orbylis-agent --models.\n", opt_model);
+            return 2;
+        }
+        return opt_chat ? Chat.run (agent, chosen) : Chat.info (id, agent, chosen);
+    }
     if (agent == null) {
         if (opt_offer || opt_path) return 127;
         stderr.printf ("Unknown agent '%s'. See orbylis-agent --list.\n", id);

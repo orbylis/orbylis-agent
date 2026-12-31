@@ -34,6 +34,20 @@ public class AskSetup : Object {
     public string[] hosts = {};
 }
 
+// How an agent holds a conversation with only the tools the calling program serves (see Chat.vala)
+public class ChatSetup : Object {
+    public string vendor;
+    // {system}, {system_json}, {session}, {mcp_config}, {mcp_command_json} and {mcp_args_json} are replaced
+    public string[] args = {};
+    // Added to continue an earlier conversation
+    public string[] resume = {};
+    // Always last
+    public string[] tail = {};
+    public HashTable<string, string> env = new HashTable<string, string> (str_hash, str_equal);
+    // claude or codex: the form of what it prints
+    public string parse;
+}
+
 // How an agent works on a folder an app hands it (see Tasks.vala)
 public class TaskSetup : Object {
     public string vendor;
@@ -84,6 +98,8 @@ public class Agent : Object {
     public ModelSetup? models = null;
     // null when the agent cannot be run that way safely
     public AskSetup? ask = null;
+    // null when the agent cannot be chatted with and kept to the caller's tools
+    public ChatSetup? chat = null;
     // null when the agent cannot work on a task in the background
     public TaskSetup? task = null;
 
@@ -187,6 +203,17 @@ public class Catalog : Object {
                         input = ask.get_string_member ("input"),
                         hosts = strings (ask, "hosts")
                     };
+                }
+                if (o.has_member ("chat")) {
+                    var chat = o.get_object_member ("chat");
+                    agent.chat = new ChatSetup () {
+                        vendor = chat.get_string_member ("vendor"),
+                        args = strings (chat, "args"),
+                        resume = strings (chat, "resume"),
+                        tail = strings (chat, "tail"),
+                        parse = chat.get_string_member ("parse")
+                    };
+                    fill (agent.chat.env, chat, "env");
                 }
                 if (o.has_member ("task")) {
                     var task = o.get_object_member ("task");

@@ -42,6 +42,41 @@
           "api.anthropic.com"
         ]
       },
+      "chat": {
+        "vendor": "Anthropic",
+        "parse": "claude",
+        "args": [
+          "-p",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--include-partial-messages",
+          "--system-prompt",
+          "{system}",
+          "--tools",
+          "",
+          "--strict-mcp-config",
+          "--mcp-config",
+          "{mcp_config}",
+          "--allowedTools",
+          "mcp__orby",
+          "--permission-mode",
+          "dontAsk",
+          "--setting-sources",
+          "",
+          "--disable-slash-commands"
+        ],
+        "resume": [
+          "--resume",
+          "{session}"
+        ],
+        "env": {
+          "ENABLE_TOOL_SEARCH": "false",
+          "MCP_TOOL_TIMEOUT": "3600000",
+          "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+          "DISABLE_AUTOUPDATER": "1"
+        }
+      },
       "task": {
         "vendor": "Anthropic",
         "args": [
@@ -170,6 +205,76 @@
         "hosts": [
           "chatgpt.com",
           "api.openai.com"
+        ]
+      },
+      "chat": {
+        "vendor": "OpenAI",
+        "parse": "codex",
+        "args": [
+          "exec",
+          "--json",
+          "--skip-git-repo-check",
+          "--ignore-user-config",
+          "--ignore-rules",
+          "--sandbox",
+          "read-only",
+          "-c",
+          "approval_policy=\"never\"",
+          "-c",
+          "web_search=\"disabled\"",
+          "-c",
+          "project_doc_max_bytes=0",
+          "-c",
+          "developer_instructions={system_json}",
+          "-c",
+          "mcp_servers.orby.command={mcp_command_json}",
+          "-c",
+          "mcp_servers.orby.args={mcp_args_json}",
+          "-c",
+          "mcp_servers.orby.default_tools_approval_mode=\"approve\"",
+          "-c",
+          "mcp_servers.orby.tool_timeout_sec=3600",
+          "--disable",
+          "goals",
+          "--disable",
+          "shell_tool",
+          "--disable",
+          "unified_exec",
+          "--disable",
+          "browser_use",
+          "--disable",
+          "browser_use_external",
+          "--disable",
+          "browser_use_full_cdp_access",
+          "--disable",
+          "in_app_browser",
+          "--disable",
+          "computer_use",
+          "--disable",
+          "image_generation",
+          "--disable",
+          "view_image",
+          "--disable",
+          "apps",
+          "--disable",
+          "plugins",
+          "--disable",
+          "remote_plugin",
+          "--disable",
+          "hooks",
+          "--disable",
+          "multi_agent",
+          "--disable",
+          "tool_suggest",
+          "--disable",
+          "sleep_tool"
+        ],
+        "resume": [
+          "resume",
+          "{session}"
+        ],
+        "tail": [
+          "-"
         ]
       },
       "task": {

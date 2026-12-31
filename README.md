@@ -8,6 +8,15 @@ ADR 0041. Written in Vala.
     orbylis-agent --installed | --usage [--json]
     orbylis-agent --install | --login [--device] | --status  [--agent ID]
     orbylis-agent --undo [--undo-home]
+    orbylis-agent --chat | --chat-info  [--agent ID] [--model MODEL]
+
+- **`--chat`** is one turn of a conversation for a program that shows it itself (Orby). The agent gets no shell, files,
+  web search or extensions of its own, only the tools the calling program serves over MCP. It reads
+  `{"system","prompt","session","tools":[command, argument…]}` and writes `session`, `text`, `retrying` (once, when the
+  agent keeps failing to reach its model), `done` and `error` lines;
+  the session id continues the conversation. Claude Code and Codex can do this; both were run this way against a
+  stand-in model, not with their vendors' models. Codex still reads the person's own `~/.codex/AGENTS.md`. The
+  conversation is kept by the agent, in its own session files.
 
 - **`--usage`** says how much of its limits each installed agent has used (5-hour, weekly, monthly, per model, as the
   vendor reports them), for the panel. Claude Code, Copilot and an OpenCode Go plan are asked with the sign-in they
