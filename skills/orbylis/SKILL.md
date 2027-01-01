@@ -1,6 +1,6 @@
 ---
 name: orbylis
-description: How to change or look after this computer, which runs Orbylis Desktop. Use before changing settings, appearance, wallpaper or keyboard shortcuts, installing or removing apps and command-line tools, updating, rolling back or troubleshooting the system, and before running dnf, rpm-ostree, bootc or sudo here.
+description: How to change or look after this computer, which runs Orbylis Desktop. Use before changing settings, appearance, wallpaper or keyboard shortcuts, installing or removing apps and command-line tools, updating, rolling back or troubleshooting the system, doing something on another computer, and before running dnf, rpm-ostree, bootc or sudo here.
 ---
 
 # Orbylis Desktop
@@ -36,6 +36,7 @@ This computer runs Orbylis Desktop: a Fedora-based system shipped as one read-on
 - [appearance.md](appearance.md): dark mode, accent colour, wallpaper, fonts
 - [updates-recovery.md](updates-recovery.md): system updates, rollback, snapshots, troubleshooting
 - [family.md](family.md): supervised accounts
+- [remote.md](remote.md): seeing and controlling another computer
 
 For a crash use the `orbylis-diagnose-crash` skill; to report a fault, `orbylis-report`; to write an app,
 `orbylis-make-app`; to make a game, `orbylis-make-game`.
