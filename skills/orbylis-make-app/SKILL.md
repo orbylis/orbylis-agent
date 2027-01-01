@@ -33,7 +33,7 @@ Do not run the app yourself while working: it would open on the person's screen.
 ## 3. Write it
 
 - **Style:** Granite widgets and style classes (`Granite.CssClass`), a `Gtk.HeaderBar`, no custom colours or CSS that
-  fights the light and dark styles. The interface guidelines: <https://orbylis.org/developers/hig.md>
+  fights the light and dark styles. The interface guidelines: <https://docs.orbylis.org/hig.md>
 - **Flat windows:** for a window with no bar of its own (a page and its header as one surface, or a sidebar beside one),
   use `Marble.FlatPage`, `Marble.FlatSidebar` or `Marble.FlatLayout`, so that themes can make it glass. Put the
   `Gtk.HeaderBar` inside the page and set the window's `titlebar` to `new Gtk.Grid () { visible = false }`. In
@@ -50,7 +50,7 @@ Do not run the app yourself while working: it would open on the person's screen.
   `--share=network` only if it uses the network. Never `--filesystem=host`.
 - Add new source files to `meson.build`. Keep the `Look.at` call after presenting the main window.
 
-API reference and guides: <https://orbylis.org/developers/apps/>.
+API reference and guides: <https://docs.orbylis.org/apps/>.
 
 ## 4. Look at it
 
