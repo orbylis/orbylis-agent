@@ -2,3 +2,5 @@
 curl
 /usr/bin/gdbus
 python3-gobject-base
+# ss, to check what the model bridge listens on
+iproute
