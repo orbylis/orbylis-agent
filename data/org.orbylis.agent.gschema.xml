@@ -33,8 +33,10 @@
     </key>
     <key name="task-apps" type="as">
       <default>[]</default>
-      <summary>Apps that may give agents tasks without asking</summary>
-      <description>App IDs the person chose "Always Allow" for. AI Settings lists them and can remove them.</description>
+      <summary>Tasks apps may give agents without asking</summary>
+      <description>What the person chose "Always Allow" for, one entry each: "app agent local|cloud" for tasks that
+        only read, or the same followed by a hash and the title for one task that runs programs. AI Settings lists them
+        and can remove them.</description>
     </key>
   </schema>
 </schemalist>

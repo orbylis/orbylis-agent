@@ -229,10 +229,32 @@ public class Service : Object {
         changed (task.id, state, message);
     }
 
+    /* What "Always Allow" stands for, as kept in "task-apps". A task that runs programs is allowed as that one task
+     * ("app agent local|cloud hash title", the hash over its instructions and folder); one that only reads, for the
+     * app with that agent and that kind of model. */
+    static string grant_of (Task task) {
+        var grant = "%s %s %s".printf (task.app_id, task.agent.id, task.choice.kind == Choice.Kind.LOCAL ? "local" : "cloud");
+        if (!task.commands) return grant;
+        // Lengths keep one field's text from reading as the next's
+        var what = "%d %s%s".printf (task.prompt.length, task.prompt, task.folder);
+        return "%s %s %s".printf (grant, Checksum.compute_for_string (ChecksumType.SHA256, what),
+            task.title.replace ("\n", " "));
+    }
+
+    // The same grant, whatever the task was called then
+    static bool granted (string[] grants, string grant, bool commands) {
+        var wanted = commands ? string.joinv (" ", grant.split (" ", 5)[0:4]) : grant;
+        foreach (unowned var held in grants) {
+            if (held == wanted || commands && held.has_prefix (wanted + " ")) return true;
+        }
+        return false;
+    }
+
     // Exit status of the question: 0 this time, 10 always, anything else no
     async void approve (Task task) {
         var settings = open_settings ();
-        if (settings != null && task.app_id in settings.get_strv ("task-apps")) {
+        var grant = grant_of (task);
+        if (settings != null && granted (settings.get_strv ("task-apps"), grant, task.commands)) {
             set_state (task, "queued");
             start_waiting ();
             return;
@@ -243,7 +265,9 @@ public class Service : Object {
             string[] question = {
                 program, task.app_name, task.agent.name, task.agent.task.vendor, task.commands ? "commands" : "read"
             };
-            if (task.choice.kind == Choice.Kind.LOCAL) question += "local";
+            question += task.choice.kind == Choice.Kind.LOCAL ? "local" : "cloud";
+            question += task.title;
+            question += task.folder;
             var asking = new Subprocess.newv (question, SubprocessFlags.NONE);
             yield asking.wait_async ();
             if (asking.get_if_exited ()) status = asking.get_exit_status ();
@@ -253,8 +277,8 @@ public class Service : Object {
         if (task.cancelled) return;
         if (status == 10 && settings != null) {
             string[] apps = settings.get_strv ("task-apps");
-            if (!(task.app_id in apps)) {
-                apps += task.app_id;
+            if (!(grant in apps)) {
+                apps += grant;
                 settings.set_strv ("task-apps", apps);
             }
         }

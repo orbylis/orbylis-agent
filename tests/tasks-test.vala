@@ -175,7 +175,7 @@ void test_denied () {
         error (e.message);
     }
     assert_cmpint (asked (), CompareOperator.EQ, 1);
-    assert_true ("Claude Code Anthropic read" in contents (at ("asked")));
+    assert_true ("Claude Code Anthropic read cloud A task " in contents (at ("asked")));
 }
 
 void test_once () {
@@ -301,7 +301,13 @@ void test_always () {
         assert_cmpstr (finish (run ("one", false)), CompareOperator.EQ, "done");
         assert_cmpstr (finish (run ("two", false)), CompareOperator.EQ, "done");
         assert_cmpint (asked (), CompareOperator.EQ, 1);
-        assert_true ("org.example.App" in contents (at ("config/glib-2.0/settings/keyfile")));
+        assert_true ("org.example.App claude cloud" in contents (at ("config/glib-2.0/settings/keyfile")));
+        // Allowed to read is not allowed to run programs, and a task that does is allowed as that task only
+        assert_cmpstr (finish (run ("build it", true, "Build")), CompareOperator.EQ, "done");
+        assert_cmpstr (finish (run ("build it", true, "Build, again")), CompareOperator.EQ, "done");
+        assert_cmpint (asked (), CompareOperator.EQ, 2);
+        assert_cmpstr (finish (run ("build something else", true)), CompareOperator.EQ, "done");
+        assert_cmpint (asked (), CompareOperator.EQ, 3);
         // Removed in Settings, the app is asked about again
         forget ("1");
         settle ();
