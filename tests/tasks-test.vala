@@ -25,7 +25,7 @@ id -u > /out/uid
 cat $HOME/.claude/.credentials.json > /out/signin.json
 echo "$@" > /out/args
 env | grep -E '^ANTHROPIC_' > /out/env
-[ -n "$ANTHROPIC_BASE_URL" ] && curl -s --max-time 10 -d '{"model":"anthropic:other"}' $ANTHROPIC_BASE_URL/v1/messages > /out/gate
+[ -n "$ANTHROPIC_BASE_URL" ] && curl -s --max-time 10 -H "Authorization: Bearer $ANTHROPIC_AUTH_TOKEN" -d '{"model":"anthropic:other"}' $ANTHROPIC_BASE_URL/v1/messages > /out/gate
 echo "$prompt" > /out/review.json
 ln -s /etc/passwd /out/link
 echo "read $(cat /work/other)"

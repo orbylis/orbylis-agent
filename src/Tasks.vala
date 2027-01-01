@@ -344,15 +344,15 @@ public class Service : Object {
             var order = new Json.Object ();
             var run = new Json.Array ();
             run.add_string_element (binary);
-            // {base} is filled in inside the sandbox, where the bridge's port is known
-            var model_args = is_local ? LocalSession.arguments (agent, "{base}", task.choice.id)
+            // {base} and {key} are filled in inside the sandbox, where the bridge and its key are made
+            var model_args = is_local ? LocalSession.arguments (agent, "{base}", "{key}", task.choice.id)
                 : task.choice.kind == Choice.Kind.CLOUD ? ModelCatalog.cloud_args (agent, task.choice.id) : new string[0];
             foreach (var a in model_args) run.add_string_element (a);
             foreach (var a in task.commands ? agent.task.args : agent.task.no_commands_args) run.add_string_element (a);
             if (is_local) {
                 order.set_string_member ("local", "/local/models.sock");
                 var env = new Json.Object ();
-                var variables = LocalSession.environment (agent, "{base}", task.choice.id);
+                var variables = LocalSession.environment (agent, "{base}", "{key}", task.choice.id);
                 foreach (unowned var key in variables.get_keys ()) env.set_string_member (key, variables.lookup (key));
                 order.set_object_member ("env", env);
             }

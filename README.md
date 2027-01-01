@@ -71,7 +71,8 @@ ADR 0041. Written in Vala.
   `$XDG_STATE_HOME/orbylis-agent/sessions/`; `--undo` takes the newest, and says when other sessions share its snapshot
   (two started in the same second get the same one), because putting it back undoes their changes in those folders too.
 - **The bridge.** Most agents want an http address and the model service is on a private socket, so a loopback-only
-  bridge runs for the length of the session. Other users on the same computer could connect to that port while it runs.
+  bridge runs for the length of the session. Any program on the computer can connect to that port, so every connection
+  has to show a random key made for that session. The same goes for the way out of the sandbox used by `--ask` and tasks.
 - **Sessions** are recorded as `$XDG_RUNTIME_DIR/orbylis-agent/<pid>.json` while running (agent, pid, directory,
   whether it runs without asking, the snapshot), for the panel tray.
 - `data/org.orbylis.agent.desktop.in` opens it in Terminal ("AI Agent"), the target for a shortcut.

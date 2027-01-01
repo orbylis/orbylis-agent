@@ -455,7 +455,7 @@ int main (string[] args) {
                     return 1;
                 }
                 bridge = new Bridge (Models.socket_path ());
-                local = LocalSession.build (agent, "http://127.0.0.1:%u".printf (bridge.port), model);
+                local = LocalSession.build (agent, bridge.address (), bridge.key, model);
                 foreach (var key in local.env.get_keys ()) launcher.setenv (key, local.env.lookup (key), true);
                 model_args = local.args;
                 stderr.printf ("%s uses %s on this computer.%s\n", agent.name, model, agent.local.verified ? "" : " (Not tested with this agent yet.)");

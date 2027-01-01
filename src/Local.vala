@@ -13,13 +13,14 @@ public class LocalSession : Object {
         if (config_path != null) FileUtils.unlink (config_path);
     }
 
-    // `base_url` is the loopback bridge, with no path; `model` is the model's id in the service.
-    public static LocalSession build (Agent agent, string base_url, string model) throws Error {
+    // `base_url` is the loopback bridge, with no path, and `key` what it asks for; `model` is the model's id in the
+    // service.
+    public static LocalSession build (Agent agent, string base_url, string key, string model) throws Error {
         var s = new LocalSession ();
         s.model = model;
-        var map = substitutions (base_url, model);
-        s.args = arguments (agent, base_url, model);
-        s.env = environment (agent, base_url, model);
+        var map = substitutions (base_url, key, model);
+        s.args = arguments (agent, base_url, key, model);
+        s.env = environment (agent, base_url, key, model);
         if (agent.local.isolate_env != null) {
             var dir = Path.build_filename (Environment.get_user_state_dir (), "orbylis-agent", "%s-local".printf (agent.id));
             DirUtils.create_with_parents (dir, 0700);
@@ -48,21 +49,21 @@ public class LocalSession : Object {
         return s;
     }
 
-    static string[] substitutions (string base_url, string model) {
-        return { "{base}", base_url, "{url}", base_url + "/v1", "{key}", "local", "{model}", model };
+    static string[] substitutions (string base_url, string key, string model) {
+        return { "{base}", base_url, "{url}", base_url + "/v1", "{key}", key, "{model}", model };
     }
 
-    public static string[] arguments (Agent agent, string base_url, string model) {
-        var map = substitutions (base_url, model);
+    public static string[] arguments (Agent agent, string base_url, string key, string model) {
+        var map = substitutions (base_url, key, model);
         string[] flags = {};
         foreach (var a in agent.local.args) flags += fill (a, map);
         return flags;
     }
 
-    public static HashTable<string, string> environment (Agent agent, string base_url, string model) {
-        var map = substitutions (base_url, model);
+    public static HashTable<string, string> environment (Agent agent, string base_url, string key, string model) {
+        var map = substitutions (base_url, key, model);
         var env = new HashTable<string, string> (str_hash, str_equal);
-        foreach (var key in agent.local.env.get_keys ()) env.insert (key, fill (agent.local.env.lookup (key), map));
+        foreach (var name in agent.local.env.get_keys ()) env.insert (name, fill (agent.local.env.lookup (name), map));
         return env;
     }
 

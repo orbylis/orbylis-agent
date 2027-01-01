@@ -70,7 +70,17 @@ env | grep -E '^(OPENAI_BASE_URL|CLAUDE_CONFIG_DIR|ANTHROPIC_|ORBYLIS_LOCAL_KEY|
 for _ in $(seq 100); do ls "$XDG_RUNTIME_DIR/orbylis-agent/$$.json" >/dev/null 2>&1 && break; sleep 0.05; done
 ls "$XDG_RUNTIME_DIR/orbylis-agent" | sed 's/^/SESSION:/'
 LOCAL_URL=${OPENAI_BASE_URL:-${ANTHROPIC_BASE_URL:+$ANTHROPIC_BASE_URL/v1}}
-[ -n "$LOCAL_URL" ] && echo "MODELS:$(curl -s --max-time 5 $LOCAL_URL/models)"
+if [ -n "$LOCAL_URL" ]; then
+    key=${ORBYLIS_LOCAL_KEY:-${ANTHROPIC_AUTH_TOKEN:-$OPENAI_API_KEY}}
+    # ask ARGS: the status code for a request to the bridge
+    ask() { curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$@"; }
+    echo "MODELS:$(curl -s --max-time 5 -H "Authorization: Bearer $key" $LOCAL_URL/models)"
+    echo "APIKEY:$(ask -H "x-api-key: $key" $LOCAL_URL/models)"
+    echo "NOKEY:$(ask $LOCAL_URL/models)"
+    echo "WRONGKEY:$(ask -H "Authorization: Bearer local" $LOCAL_URL/models)"
+    port=${LOCAL_URL#http://127.0.0.1:}; port=${port%%/*}
+    echo "LISTEN:$(ss -Hltn "sport = :$port" | awk '{print $4}' | tr '\n' ' ')"
+fi
 exit ${FAKE_EXIT:-0}
 AGENT
 chmod +x $work/fakeagent
@@ -183,17 +193,21 @@ echo "$out" | grep -q "ENV:" && fail "environment set up for codex without askin
 out=$($bin --local 2>&1) || fail "local run failed: $out"
 echo "$out" | grep -Eq "ENV:ANTHROPIC_BASE_URL=http://127.0.0.1:[0-9]+$" || fail "no Anthropic endpoint: $out"
 echo "$out" | grep -q "ENV:ANTHROPIC_MODEL=fake" || fail "wrong or no model: $out"
-echo "$out" | grep -q "ENV:ANTHROPIC_AUTH_TOKEN=local" || fail "no token: $out"
+echo "$out" | grep -Eq "ENV:ANTHROPIC_AUTH_TOKEN=[0-9a-f]{48}$" || fail "no key for the session: $out"
 echo "$out" | grep -q "ENV:OPENAI_" && fail "OpenAI variables set for Claude: $out"
 # Its own config folder (with no sign-in) so the stored login is never sent to the local address; the person's own is not changed
 echo "$out" | grep -Eq "ENV:CLAUDE_CONFIG_DIR=.*/orbylis-agent/claude-local" || fail "no separate config folder: $out"
 [ -f "$XDG_STATE_HOME/orbylis-agent/claude-local/.claude.json" ] || fail "config folder not set up"
 [ ! -e $work/home/.claude/.claude.json ] || fail "the person's own Claude folder was changed"
 echo "$out" | grep -q '"id":"fake"' || fail "bridge did not reach the model socket: $out"
+echo "$out" | grep -q "APIKEY:200" || fail "the key is not accepted as x-api-key: $out"
+echo "$out" | grep -q "NOKEY:401" || fail "the bridge answered without a key: $out"
+echo "$out" | grep -q "WRONGKEY:401" || fail "the bridge answered a wrong key: $out"
+echo "$out" | grep -Eq "LISTEN:127\.0\.0\.1:[0-9]+ $" || fail "the bridge does not listen on loopback only: $out"
 # Codex: flags for this run only (its own provider list is not edited), the Responses API, a key it reads from a variable
 out=$($bin --agent codex --local 2>&1) || fail "codex local run failed: $out"
 echo "$out" | grep -Eq 'ARGS:-c model_providers.orbylis=\{name="Orbylis",base_url="http://127.0.0.1:[0-9]+/v1",wire_api="responses",env_key="ORBYLIS_LOCAL_KEY"\} -c model_provider="orbylis" -c model="fake"' || fail "codex flags wrong: $out"
-echo "$out" | grep -q "ENV:ORBYLIS_LOCAL_KEY=local" || fail "codex key not set: $out"
+echo "$out" | grep -Eq "ENV:ORBYLIS_LOCAL_KEY=[0-9a-f]{48}$" || fail "codex key not set: $out"
 echo "$out" | grep -q "ENV:OPENAI_API_KEY" && fail "OPENAI_API_KEY set for codex, which would override its own sign-in: $out"
 # Qwen Code: forced to its OpenAI mode, because a stored sign-in choice would otherwise win over the environment
 out=$(ORBYLIS_AGENT_QWEN_BINARY=$work/fakeagent $bin --agent qwen --local 2>&1) || fail "qwen local run failed: $out"
@@ -225,7 +239,7 @@ echo "$out" | grep -q "only talks to Google" || fail "no reason given: $out"
 echo "$out" | grep -q "ARGS:" && fail "agy ran with --local"
 # A config file written for one run, readable by the person only, gone afterwards
 out=$($bin --agent opencode --local 2>&1) || fail "opencode local run failed: $out"
-echo "$out" | grep -Eq 'CONFIG:.*"baseURL":"http://127.0.0.1:[0-9]+/v1".*"model":"orbylis/fake"' || fail "opencode config wrong: $out"
+echo "$out" | grep -Eq 'CONFIG:.*"baseURL":"http://127.0.0.1:[0-9]+/v1","apiKey":"[0-9a-f]{48}".*"model":"orbylis/fake"' || fail "opencode config wrong: $out"
 # OpenCode's background service would not see that config, so it gets one of its own
 echo "$out" | grep -q "ARGS:--standalone" || fail "opencode local run shares the service: $out"
 # Its screen has no --model, so a cloud model goes in the config too

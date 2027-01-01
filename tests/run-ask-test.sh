@@ -30,6 +30,9 @@ echo "SIGNIN:\$(cat \$HOME/.claude/.credentials.json)"
 [ -e $work/home/notes.txt ] && echo VISIBLE-HOME
 (exec 3<>/dev/tcp/127.0.0.1/1) 2>/dev/null && echo DIRECT-NETWORK
 echo "PROXY:\$HTTPS_PROXY"
+connect() { curl -s -o /dev/null -w '%{http_connect}' --max-time 10 --noproxy '' --proxy "\$1" https://example.invalid/; }
+echo "PROXY-KEY:\$(connect \$HTTPS_PROXY)"
+echo "PROXY-NOKEY:\$(connect http://127.0.0.1:\${HTTPS_PROXY##*:})"
 exit \${FAKE_EXIT:-0}
 AGENT
 chmod +x $work/claude
@@ -44,7 +47,9 @@ grep -q -- "--tools  --strict-mcp-config" <<<"$out" || fail "tools not turned of
 grep -q "ACCESS" <<<"$out" || fail "no sign-in: $out"
 grep -q "REFRESH-SECRET" <<<"$out" && fail "the refresh token reached the sandbox: $out"
 grep -q "VISIBLE-HOME" <<<"$out" && fail "the person's home is visible: $out"
-grep -q "PROXY:http://127.0.0.1:" <<<"$out" || fail "no proxy: $out"
+grep -Eq "PROXY:http://orbylis:[0-9a-f]{48}@127\.0\.0\.1:[0-9]+" <<<"$out" || fail "no proxy, or one without a key: $out"
+grep -q "PROXY-KEY:403" <<<"$out" || fail "the proxy did not take its key: $out"
+grep -q "PROXY-NOKEY:407" <<<"$out" || fail "the proxy answered without a key: $out"
 [ -z "$(ls $XDG_RUNTIME_DIR)" ] || fail "left behind: $(ls $XDG_RUNTIME_DIR)"
 
 claude_signin -10 STALE; touch $work/renews

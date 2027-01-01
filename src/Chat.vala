@@ -280,7 +280,7 @@ int run (Agent? agent, Choice choice) {
                 return UNAVAILABLE;
             }
             bridge = new Bridge (Models.socket_path ());
-            local = LocalSession.build (agent, "http://127.0.0.1:%u".printf (bridge.port), model);
+            local = LocalSession.build (agent, bridge.address (), bridge.key, model);
             foreach (var key in local.env.get_keys ()) launcher.setenv (key, local.env.lookup (key), true);
             foreach (var a in local.args) argv += a;
         } else if (choice.kind == Choice.Kind.CLOUD && agent.models != null) {

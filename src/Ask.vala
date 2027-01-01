@@ -405,16 +405,16 @@ int inner () {
         string? models_address = null;
         if (order.has_member ("local")) {
             models = new Bridge (order.get_string_member ("local"));
-            models_address = "http://127.0.0.1:%u".printf (models.port);
+            models_address = models.address ();
             launcher.setenv ("NO_PROXY", "127.0.0.1,localhost", true);
             var env = order.get_object_member ("env");
             foreach (unowned var key in env.get_members ()) {
-                launcher.setenv (key, env.get_string_member (key).replace ("{base}", models_address), true);
+                launcher.setenv (key, env.get_string_member (key).replace ("{base}", models_address).replace ("{key}", models.key), true);
             }
         }
         if (!order.has_member ("direct") && !order.has_member ("local")) {
-            bridge = new Bridge ("/proxy/proxy.sock");
-            var address = "http://127.0.0.1:%u".printf (bridge.port);
+            bridge = new Bridge ("/proxy/proxy.sock", true);
+            var address = bridge.proxy_address ();
             launcher.setenv ("HTTPS_PROXY", address, true);
             launcher.setenv ("HTTP_PROXY", address, true);
         }
@@ -434,7 +434,7 @@ int inner () {
         string[] argv = {};
         order.get_array_member ("argv").foreach_element ((a, i, n) => {
             var arg = n.get_string ();
-            argv += models_address != null ? arg.replace ("{base}", models_address) : arg;
+            argv += models != null ? arg.replace ("{base}", models_address).replace ("{key}", models.key) : arg;
         });
         string output;
         var seconds = order.has_member ("seconds") ? (int) order.get_int_member ("seconds") : TIMEOUT_SECONDS;

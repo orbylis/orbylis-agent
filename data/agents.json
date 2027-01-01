@@ -466,7 +466,7 @@
         "verified": true,
         "args": ["--standalone"],
         "config_env": "OPENCODE_CONFIG",
-        "config": "{\"$schema\":\"https://opencode.ai/config.json\",\"provider\":{\"orbylis\":{\"npm\":\"@ai-sdk/openai-compatible\",\"name\":\"Orbylis\",\"options\":{\"baseURL\":\"{url}\"},\"models\":{\"{model}\":{\"name\":\"{model}\"}}}},\"model\":\"orbylis/{model}\"}"
+        "config": "{\"$schema\":\"https://opencode.ai/config.json\",\"provider\":{\"orbylis\":{\"npm\":\"@ai-sdk/openai-compatible\",\"name\":\"Orbylis\",\"options\":{\"baseURL\":\"{url}\",\"apiKey\":\"{key}\"},\"models\":{\"{model}\":{\"name\":\"{model}\"}}}},\"model\":\"orbylis/{model}\"}"
       },
       "auto": {
         "args": [
