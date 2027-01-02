@@ -201,6 +201,78 @@ void test_gate () {
     }
 }
 
+void test_bridge () {
+    try {
+        var dir = DirUtils.make_tmp ("models-test-XXXXXX");
+        var upstream_path = Path.build_filename (dir, "api.sock");
+        var upstream = new Upstream (upstream_path);
+        var bridge = new Bridge (upstream_path);
+        var keyed = "Authorization: Bearer %s\r\n".printf (bridge.key);
+
+        // The agent cannot say the person agreed to anything, and nothing behind its request goes on
+        var body = "{\"model\":\"x\"}";
+        var request = "POST /v1/chat/completions HTTP/1.1\r\nHost: x\r\n%sx-orbylis-CONSENT: yes\r\nConnection: keep-alive\r\nContent-Length: %d\r\n\r\n%s"
+            .printf (keyed, body.length, body);
+        var second = "POST /orbylis/v1/prefs HTTP/1.1\r\nHost: x\r\n\r\n";
+        var answer = reach (bridge.port, request + second);
+        assert_true (answer.has_suffix ("answered"));
+        assert_true ("Connection: close" in answer);
+        assert_true (upstream.request.has_prefix ("POST /v1/chat/completions HTTP/1.1\r\n"));
+        assert_true (body in upstream.request);
+        assert_true ("Connection: close" in upstream.request);
+        assert_false ("consent" in upstream.request.down ());
+        assert_false ("keep-alive" in upstream.request);
+        assert_false ("prefs" in upstream.request);
+
+        upstream.request = "";
+        foreach (var path in new string[] { "/orbylis/v1/prefs", "/orbylis/v1/installs", "/v1/../orbylis/v1/prefs",
+                                            "/v1/%2e%2e/orbylis/v1/prefs", "http://localhost/orbylis/v1/prefs" }) {
+            assert_true (reach (bridge.port, "GET %s HTTP/1.1\r\n%s\r\n".printf (path, keyed)).has_prefix ("HTTP/1.1 403"));
+        }
+        assert_true (reach (bridge.port, "POST /v1/messages HTTP/1.1\r\n%sTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n".printf (keyed))
+            .has_prefix ("HTTP/1.1 411"));
+        assert_true (reach (bridge.port, "GET /v1/models HTTP/1.1\r\n%sX-A: 1\nX-Orbylis-Consent: yes\r\n\r\n".printf (keyed))
+            .has_prefix ("HTTP/1.1 400"));
+        assert_true (reach (bridge.port, "GET /v1/models HTTP/1.1\r\n\r\n").has_prefix ("HTTP/1.1 401"));
+        assert_cmpstr (upstream.request, CompareOperator.EQ, "");
+
+        bridge.stop ();
+        upstream.stop ();
+        upstream.close ();
+        Tasks.remove_tree (dir);
+    } catch (Error e) {
+        error (e.message);
+    }
+}
+
+async string exchange_tcp (uint port, string request) throws Error {
+    var connection = yield new SocketClient ().connect_async (new InetSocketAddress.from_string ("127.0.0.1", port));
+    yield connection.output_stream.write_all_async (request.data, Priority.DEFAULT, null, null);
+    var all = new StringBuilder ();
+    var buffer = new uint8[65536];
+    while (true) {
+        var n = yield connection.input_stream.read_async (buffer);
+        if (n <= 0) break;
+        all.append_len ((string) buffer, n);
+    }
+    return all.str;
+}
+
+string reach (uint port, string request) {
+    var loop = new MainLoop ();
+    string answer = "";
+    exchange_tcp.begin (port, request, (obj, res) => {
+        try {
+            answer = exchange_tcp.end (res);
+        } catch (Error e) {
+            error (e.message);
+        }
+        loop.quit ();
+    });
+    loop.run ();
+    return answer;
+}
+
 int main (string[] args) {
     Test.init (ref args);
     Environment.set_variable ("ORBYLIS_AGENT_CATALOG", Environment.get_variable ("MODELS_TEST_CATALOG") ?? "data/agents.json", true);
@@ -212,5 +284,6 @@ int main (string[] args) {
     Test.add_func ("/models/acp", test_acp);
     Test.add_func ("/models/describe", test_describe);
     Test.add_func ("/models/gate", test_gate);
+    Test.add_func ("/models/bridge", test_bridge);
     return Test.run ();
 }
