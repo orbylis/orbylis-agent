@@ -78,7 +78,7 @@ ADR 0041. Written in Vala.
 - `data/org.orbylis.agent.desktop.in` opens it in Terminal ("AI Agent"), the target for a shortcut.
 - `data/org.orbylis.agent.url.desktop.in` handles `orbylis-agent://` links with `--open-url`, which checks the
   link before Terminal types anything into a shell. Two kinds are accepted:
-  - `orbylis-agent://cabinet?dir=` starts the agent in a game's folder directly inside `~/Cabinet`.
+  - `orbylis-agent://cabinet?dir=` starts the agent in a game's folder directly inside `~/Cabinet`, after asking you at the terminal.
   - `orbylis-agent://ask?dir=&repo=&prompt=` starts it in a git checkout inside the home that has `repo` as a remote,
     with `prompt` as the first message (Lookout's "Ask Agent"). A web page can open such a link too, so the terminal
     shows the folder and the whole message and starts nothing unless the answer is yes; the agent never runs without

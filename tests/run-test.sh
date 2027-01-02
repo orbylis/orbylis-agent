@@ -12,6 +12,30 @@ export XDG_RUNTIME_DIR=$work/run; mkdir -p $XDG_RUNTIME_DIR/orbylis-models; chmo
 export GSETTINGS_BACKEND=memory
 export XDG_CACHE_HOME=$work/cache
 fail() { echo "FAIL: $1"; exit 1; }
+# Runs a link at a terminal and says yes: nothing starts from a link without one
+linked() {
+    python3 -I -c 'import os, pty, signal, sys
+signal.alarm(60)
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp(sys.argv[1], sys.argv[1:])
+seen = b""
+# Anything else asked at a terminal (the offer to install Strata) is declined
+replies = {b"Start it?": b"y\n", b"Open it in Software?": b"n\n"}
+while True:
+    try:
+        piece = os.read(fd, 4096)
+    except OSError:
+        break
+    if not piece:
+        break
+    seen += piece
+    for question in list(replies):
+        if question in seen:
+            os.write(fd, replies.pop(question))
+sys.stdout.write(seen.decode(errors="replace").replace("\r", ""))
+sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))' "$@"
+}
 
 # Fake Strata: records the comment it is asked to snapshot with
 cat > $work/strata.py <<PY
@@ -156,7 +180,7 @@ echo "$out" | grep -q "ARGS:" && fail "agent ran: $out"
 echo "$out" | grep -q "no-snapshot" || fail "no way forward offered: $out"
 # From a Cabinet link it starts all the same, asking before it acts
 mkdir -p $HOME/Cabinet/snake
-out=$(ORBYLIS_AGENT_CABINET_DIR=$HOME/Cabinet $bin --url "orbylis-agent://cabinet?dir=$HOME/Cabinet/snake" 2>&1) || fail "cabinet run after a failed snapshot did not start: $out"
+out=$(ORBYLIS_AGENT_CABINET_DIR=$HOME/Cabinet linked $bin --url "orbylis-agent://cabinet?dir=$HOME/Cabinet/snake") || fail "cabinet run after a failed snapshot did not start: $out"
 echo "$out" | grep -q "ARGS:Read GAME.md" || fail "cabinet run without a snapshot was not asking: $out"
 out=$($bin --auto --no-snapshot 2>&1) || fail "--no-snapshot run failed: $out"
 echo "$out" | grep -q "ARGS:--dangerously-skip-permissions" || fail "no-snapshot auto run did not start: $out"
@@ -164,7 +188,7 @@ rm $work/strata-fails
 
 # With no Strata to be found, the same: a link starts it asking, --auto refuses. Nothing is offered without a terminal
 export ORBYLIS_AGENT_STRATA_NAME=test.Missing
-out=$(ORBYLIS_AGENT_CABINET_DIR=$HOME/Cabinet $bin --url "orbylis-agent://cabinet?dir=$HOME/Cabinet/snake" 2>&1 < /dev/null) || fail "cabinet run without Strata did not start: $out"
+out=$(ORBYLIS_AGENT_CABINET_DIR=$HOME/Cabinet linked $bin --url "orbylis-agent://cabinet?dir=$HOME/Cabinet/snake") || fail "cabinet run without Strata did not start: $out"
 echo "$out" | grep -q "ARGS:Read GAME.md" || fail "cabinet run without Strata was not asking: $out"
 echo "$out" | grep -q "not installed" || fail "Strata not named: $out"
 out=$($bin --auto 2>&1 < /dev/null) && fail "--auto started without Strata: $out"
@@ -346,10 +370,14 @@ ORBYLIS_AGENT_CODEX_BINARY= PATH=/nonexistent $bin --agent codex 2>&1 | grep -q 
 # Cabinet links: only a folder directly inside the Cabinet directory is accepted, and the agent starts there with a snapshot
 export ORBYLIS_AGENT_CABINET_DIR=$work/home/Cabinet; mkdir -p $work/home/Cabinet/pong $work/outside; ln -s $work/outside $work/home/Cabinet/sneaky
 rm -f $work/strata.log
-out=$($bin --url "orbylis-agent://cabinet?dir=$work/home/Cabinet/pong" 2>&1) || fail "cabinet link failed: $out"
+out=$($bin --url "orbylis-agent://cabinet?dir=$work/home/Cabinet/pong" 2>&1 < /dev/null) && fail "cabinet link started without a yes: $out"
+echo "$out" | grep -q "ARGS:" && fail "agent ran without a yes"
+out=$($bin --yes --url "orbylis-agent://cabinet?dir=$work/home/Cabinet/pong" 2>&1 < /dev/null) && fail "--yes started a cabinet link: $out"
+rm -f $work/strata.log
+out=$(linked $bin --url "orbylis-agent://cabinet?dir=$work/home/Cabinet/pong") || fail "cabinet link failed: $out"
 echo "$out" | grep -q "ARGS:--dangerously-skip-permissions Read GAME.md" || fail "cabinet run not automatic with a first message: $out"
 grep -q "Before a Claude Code session" $work/strata.log || fail "cabinet run took no snapshot"
-out=$($bin --agent opencode --url "orbylis-agent://cabinet?dir=$work/home/Cabinet/pong" 2>&1) || fail "opencode cabinet link failed: $out"
+out=$(linked $bin --agent opencode --url "orbylis-agent://cabinet?dir=$work/home/Cabinet/pong") || fail "opencode cabinet link failed: $out"
 echo "$out" | grep -q "ARGS:--auto --prompt Read GAME.md" || fail "opencode first message wrong: $out"
 for bad in "$work/outside" "$work/home/Cabinet" "$work/home/Cabinet/sneaky" "$work/home/Cabinet/pong/../../outside" "$work/home/Cabinet/nothing" "relative"; do
     out=$($bin --url "orbylis-agent://cabinet?dir=$bad" 2>&1) && fail "accepted $bad: $out"

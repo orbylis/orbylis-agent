@@ -373,6 +373,10 @@ int main (string[] args) {
             stderr.printf ("Could not open %s\n", dir);
             return 1;
         }
+        // Anything that can open a link can send this one, so the person is asked, and no option answers for them
+        stderr.printf ("An app asks to start %s in:\n\n  %s\n\nto build the game its GAME.md describes.%s\n", agent.name, dir,
+                       agent.can_run_without_asking ? " It would work there without asking before each step." : "");
+        if (!Provision.ask ("Start it?", false, false)) return 1;
         first_prompt = "Read GAME.md in this folder and build the game it describes, following its rules. Work only in this folder.";
         opt_auto = agent.can_run_without_asking;
     }
