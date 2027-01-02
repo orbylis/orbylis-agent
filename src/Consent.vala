@@ -17,7 +17,7 @@ int main (string[] args) {
         var dialog = new Granite.MessageDialog.with_image_from_icon_name (
             "Allow “%s” to use your AI agent?".printf (args[1]), text, "dialog-question", Gtk.ButtonsType.NONE
         ) { modal = false };
-        dialog.add_button ("Don’t Allow", Gtk.ResponseType.REJECT);
+        var no = dialog.add_button ("Don’t Allow", Gtk.ResponseType.REJECT);
         dialog.add_button ("Always Allow", Gtk.ResponseType.ACCEPT);
         var once = dialog.add_button ("Allow This Time", Gtk.ResponseType.OK);
         once.add_css_class ("suggested-action");
@@ -27,6 +27,9 @@ int main (string[] args) {
             dialog.destroy ();
         });
         app.add_window (dialog);
+        // The dialog can open while the person is typing: Return or Space must not allow anything
+        dialog.set_default_response (Gtk.ResponseType.REJECT);
+        no.grab_focus ();
         dialog.present ();
     });
     app.run ({ args[0] });
